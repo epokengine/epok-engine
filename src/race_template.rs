@@ -550,8 +550,7 @@ fn label(
     parent: usize,
     name: &str,
     value: &str,
-    x: f32,
-    y: f32,
+    position: [f32; 2],
     width: f32,
     color: [f32; 3],
 ) -> Result<Uuid, String> {
@@ -561,7 +560,7 @@ fn label(
         anchor_min: [0.; 2],
         anchor_max: [0.; 2],
         pivot: [0.; 2],
-        position: [x, y],
+        position,
         size: [width, 18.],
         ..Default::default()
     });
@@ -704,15 +703,22 @@ pub fn create(root: &Path) -> Result<Scene, String> {
     let white = [0.96, 0.98, 0.91];
     let aqua = [0.36, 0.95, 0.87];
     let amber = [1., 0.77, 0.35];
-    label(&mut scene, canvas, "Lap caption", "LAP", 8., 6., 32., aqua)?;
-    label(&mut scene, canvas, "Lap total", "/3", 49., 6., 24., white)?;
+    label(
+        &mut scene,
+        canvas,
+        "Lap caption",
+        "LAP",
+        [8., 6.],
+        32.,
+        aqua,
+    )?;
+    label(&mut scene, canvas, "Lap total", "/3", [49., 6.], 24., white)?;
     label(
         &mut scene,
         canvas,
         "Time caption",
         "TIME",
-        206.,
-        6.,
+        [206., 6.],
         36.,
         aqua,
     )?;
@@ -721,8 +727,7 @@ pub fn create(root: &Path) -> Result<Scene, String> {
         canvas,
         "Speed caption",
         "SPD",
-        249.,
-        215.,
+        [249., 215.],
         28.,
         aqua,
     )?;
@@ -749,7 +754,7 @@ pub fn create(root: &Path) -> Result<Scene, String> {
             amber,
         ),
     ] {
-        let id = label(&mut scene, canvas, name, value, x, y, w, color)?;
+        let id = label(&mut scene, canvas, name, value, [x, y], w, color)?;
         bindings.insert(key.into(), serde_json::json!(id));
     }
     scene
@@ -783,8 +788,7 @@ pub fn create(root: &Path) -> Result<Scene, String> {
         canvas,
         "Boost caption",
         "BOOST",
-        217.,
-        196.,
+        [217., 196.],
         43.,
         aqua,
     )?;
