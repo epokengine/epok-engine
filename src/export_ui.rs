@@ -57,7 +57,7 @@ pub fn window(ui: &imgui::Ui, editor: &mut Editor) {
             ui.separator();
 
             section(ui, "Target", || {
-                ui.text_disabled("Select the hardware region expected by the supplied system-area license and your loader.");
+                ui.text_disabled("Disc Region sets the image's volume label.");
                 let mut index = disc::Region::ALL
                     .iter()
                     .position(|region| *region == state.options.region)
@@ -79,17 +79,17 @@ pub fn window(ui: &imgui::Ui, editor: &mut Editor) {
                 }
             });
 
-            section(ui, "System-area license", || {
-                ui.text_wrapped("Physical CD-R boot requires both a compatible loader/modchip and a system-area license file. Epok does not supply Sony license data; select a file you are authorized to use.");
+            section(ui, "System-area license (optional)", || {
+                ui.text_wrapped("Leave blank for homebrew with a compatible modchip or loader.");
                 ui.set_next_item_width(-1.);
                 ui.input_text("##license-file", &mut state.options.license_file)
-                    .hint("Path to your license data file (.dat)")
+                    .hint("Path to a license data file (.dat)")
                     .build();
-                match state.options.license_path(&editor.root) {
-                    Ok(path) => ui.text_colored([0.38, 0.82, 0.52, 1.], format!("Ready: {}", path.display())),
-                    Err(error) => ui.text_colored([1., 0.48, 0.36, 1.], error),
-                }
             });
+            let license_error = state.options.license_path(&editor.root).err();
+            if let Some(error) = &license_error {
+                ui.text_colored([1., 0.48, 0.36, 1.], error);
+            }
 
             section(ui, "Output", || {
                 ui.text("Build folder");
@@ -112,7 +112,7 @@ pub fn window(ui: &imgui::Ui, editor: &mut Editor) {
                 close_requested = true;
             }
             ui.same_line();
-            let valid = state.options.license_path(&editor.root).is_ok() && editor.job.is_none();
+            let valid = license_error.is_none() && editor.job.is_none();
             let _disabled = ui.begin_disabled(!valid);
             let _primary = ui.push_style_color(C::Button, [0.035, 0.35, 0.65, 1.]);
             if ui.button_with_size("Package", [150., 0.]) {
@@ -125,8 +125,12 @@ pub fn window(ui: &imgui::Ui, editor: &mut Editor) {
                     Err(error) => state.message = error,
                 }
             }
-            if !valid && ui.is_item_hovered() {
-                ui.tooltip_text(if editor.job.is_some() { "Wait for the active build to finish." } else { "A valid system-area license file is required." });
+            if !valid && ui.is_item_hovered_with_flags(imgui::ItemHoveredFlags::ALLOW_WHEN_DISABLED) {
+                ui.tooltip_text(if editor.job.is_some() {
+                    "Wait for the active build to finish."
+                } else {
+                    "Fix or clear the system-area license path."
+                });
             }
         });
     if close_requested {
