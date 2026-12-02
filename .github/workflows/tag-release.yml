@@ -13,7 +13,7 @@ jobs:
     # Creating the release branch establishes its baseline; only later merges publish.
     if: github.event.created == false
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Check out the release commit
         uses: actions/checkout@v4
