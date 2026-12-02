@@ -1,17 +1,33 @@
 //! A compact modal over a visible, inert workspace during critical operations.
-pub fn draw(ui: &imgui::Ui, title: &str, details: &str, cancellable: bool) -> bool {
-    progress_with_details(ui, title, None, cancellable, Some(details))
+
+/// Whether the modal offers cancellation, and whether one is already underway.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Cancel {
+    Unavailable,
+    Available,
+    /// Cancellation was requested; the button stays visible but inert so a
+    /// second click cannot re-issue Stop or overwrite the stage text.
+    Requested,
 }
 
-pub fn progress(ui: &imgui::Ui, title: &str, fraction: Option<f32>, cancellable: bool) -> bool {
-    progress_with_details(ui, title, fraction, cancellable, None)
+pub fn draw(ui: &imgui::Ui, title: &str, details: &str, cancellable: bool) -> bool {
+    let cancel = if cancellable {
+        Cancel::Available
+    } else {
+        Cancel::Unavailable
+    };
+    progress_with_details(ui, title, None, cancel, Some(details))
+}
+
+pub fn progress(ui: &imgui::Ui, title: &str, fraction: Option<f32>, cancel: Cancel) -> bool {
+    progress_with_details(ui, title, fraction, cancel, None)
 }
 
 fn progress_with_details(
     ui: &imgui::Ui,
     title: &str,
     fraction: Option<f32>,
-    cancellable: bool,
+    cancel_state: Cancel,
     details: Option<&str>,
 ) -> bool {
     let mut cancel = false;
@@ -74,8 +90,12 @@ fn progress_with_details(
             } else {
                 ui.text_disabled("Please wait.");
             }
-            if cancellable && ui.button("Cancel operation") {
-                cancel = true;
+            match cancel_state {
+                Cancel::Unavailable => {}
+                Cancel::Available => cancel = ui.button("Cancel operation"),
+                Cancel::Requested => ui.disabled(true, || {
+                    let _ = ui.button("Cancel operation");
+                }),
             }
         });
     cancel
@@ -196,9 +216,14 @@ pub fn editor(ui: &imgui::Ui, e: &mut crate::editor::Editor) {
             false,
         );
     } else if let Some(loading) = &e.scene_loading {
-        progress(ui, &loading.stage, None, false);
+        progress(ui, &loading.stage, None, Cancel::Unavailable);
     } else {
-        if progress(ui, &e.job_stage, e.job_progress, true) {
+        let cancel = if e.job.as_ref().is_some_and(|job| job.stopping()) {
+            Cancel::Requested
+        } else {
+            Cancel::Available
+        };
+        if progress(ui, &e.job_stage, e.job_progress, cancel) {
             e.action("play");
             e.job_stage = "Cancelling operation...".into();
             e.job_progress = None;
