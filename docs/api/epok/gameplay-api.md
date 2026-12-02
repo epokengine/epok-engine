@@ -2,11 +2,11 @@
 
 > **Header:** `"gameplay_api.hpp"` · **Tier:** Epok runtime API · **Source:** [open header](../../../runtime/gameplay_api.hpp)
 
-This module covers the gameplay api module. It documents 163 public callables declared directly in this header.
+This module covers the gameplay api module. It documents 164 public callables declared directly in this header.
 
 ## Declared types
 
-`epok::CardFileSample`, `epok::CollisionHit2DSample`, `epok::CollisionHitPair`, `epok::CollisionHitSample`, `epok::CollisionLibrary`, `epok::DungeonLibrary`, `epok::DungeonPoint`, `epok::DungeonRoom`, `epok::FogSettings`, `epok::GameplayAabb`, `epok::GameplayCamera2D`, `epok::GameplayCardMetadata`, `epok::GameplayPlaybackSnapshot`, `epok::GameplayTransitionOptions`, `epok::GameplayTransitionSnapshot`, `epok::GameplayVector2`, `epok::GameplayVector3`, `epok::GameplayVector3TweenState`, `epok::InputAxisSample`, `epok::InputLibrary`, `epok::LocalizationLibrary`, `epok::MathLibrary`, `epok::MemoryCardLibrary`, `epok::MemoryCardSnapshot`, `epok::MovementIntent`, `epok::MoveSample`, `epok::PlaybackLibrary`, `epok::PocketStationLibrary`, `epok::ProjectedPoint`, `epok::ResourceLibrary`, `epok::ResourceSnapshot`, `epok::RumbleSnapshot`, `epok::SavePayload8`, `epok::SceneLibrary`, `epok::SceneSnapshot`, `epok::SkeletalQuerySnapshot`, `epok::SpatialQueryContextComponent`, `epok::TimeLibrary`, `epok::TimeSnapshot`, `epok::UtilityVectorLibrary`, `epok::Vector3TweenAdvanceSample`, `epok::World2DLibrary`
+`epok::CardFileSample`, `epok::CollisionHit2DSample`, `epok::CollisionHitPair`, `epok::CollisionHitSample`, `epok::CollisionLibrary`, `epok::DungeonLibrary`, `epok::DungeonPoint`, `epok::DungeonRoom`, `epok::FogSettings`, `epok::GameplayAabb`, `epok::GameplayCamera2D`, `epok::GameplayCardMetadata`, `epok::GameplayPlaybackSnapshot`, `epok::GameplayTransitionOptions`, `epok::GameplayTransitionSnapshot`, `epok::GameplayVector2`, `epok::GameplayVector3`, `epok::GameplayVector3TweenState`, `epok::InputAxisSample`, `epok::InputLibrary`, `epok::LocalizationLibrary`, `epok::MathLibrary`, `epok::MemoryCardLibrary`, `epok::MemoryCardSnapshot`, `epok::MovementIntent`, `epok::MoveSample`, `epok::PlaybackLibrary`, `epok::PocketStationLibrary`, `epok::ProjectedPoint`, `epok::ResourceLibrary`, `epok::ResourceSnapshot`, `epok::RumbleSnapshot`, `epok::SavePayload8`, `epok::SceneLibrary`, `epok::SceneSnapshot`, `epok::SkeletalQuerySnapshot`, `epok::SpatialQueryContextComponent`, `epok::SplineLibrary`, `epok::SplinePose`, `epok::TimeLibrary`, `epok::TimeSnapshot`, `epok::UtilityVectorLibrary`, `epok::Vector3TweenAdvanceSample`, `epok::World2DLibrary`
 
 ## Callable index
 
@@ -161,6 +161,7 @@ This module covers the gameplay api module. It documents 163 public callables de
 - [`epok::SpatialQueryContextComponent::raycast_segment`](#epok-spatialquerycontextcomponent-raycast-segment-1) — Performs `raycast segment` as part of the gameplay api module.
 - [`epok::SpatialQueryContextComponent::reset_queries`](#epok-spatialquerycontextcomponent-reset-queries-1) — Resets queries as part of the gameplay api module.
 - [`epok::SpatialQueryContextComponent::tick`](#epok-spatialquerycontextcomponent-tick-1) — Performs `tick` as part of the gameplay api module.
+- [`epok::SplineLibrary::sample`](#epok-splinelibrary-sample-1) — Performs `sample` as part of the gameplay api module.
 - [`epok::TimeLibrary::paused`](#epok-timelibrary-paused-1) — Pauses d as part of the gameplay api module.
 - [`epok::TimeLibrary::set_paused`](#epok-timelibrary-set-paused-1) — Sets paused as part of the gameplay api module.
 - [`epok::TimeLibrary::snapshot`](#epok-timelibrary-snapshot-1) — Performs `snapshot` as part of the gameplay api module.
@@ -186,7 +187,7 @@ This module covers the gameplay api module. It documents 163 public callables de
 static CollisionHitSample ground(ObjectId actor,Fixed distance,uint32_t mask)
 ```
 
-- **Declared at:** [line 356](../../../runtime/gameplay_api.hpp#L356)
+- **Declared at:** [line 369](../../../runtime/gameplay_api.hpp#L369)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -230,7 +231,7 @@ auto result = epok::CollisionLibrary::ground(actor, distance, mask);
 static MoveSample move(ObjectId actor,GameplayVector3 displacement,uint32_t mask)
 ```
 
-- **Declared at:** [line 359](../../../runtime/gameplay_api.hpp#L359)
+- **Declared at:** [line 372](../../../runtime/gameplay_api.hpp#L372)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -274,7 +275,7 @@ auto result = epok::CollisionLibrary::move(actor, displacement, mask);
 static ObjectBatch8 overlap_box(GameplayAabb bounds,uint32_t mask,ObjectId ignore,bool triggers)
 ```
 
-- **Declared at:** [line 353](../../../runtime/gameplay_api.hpp#L353)
+- **Declared at:** [line 366](../../../runtime/gameplay_api.hpp#L366)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -320,7 +321,7 @@ auto result = epok::CollisionLibrary::overlap_box(bounds, mask, ignore, triggers
 static CollisionHitSample raycast_segment(GameplayVector3 origin,GameplayVector3 displacement,uint32_t mask,ObjectId ignore,bool triggers)
 ```
 
-- **Declared at:** [line 350](../../../runtime/gameplay_api.hpp#L350)
+- **Declared at:** [line 363](../../../runtime/gameplay_api.hpp#L363)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -368,7 +369,7 @@ auto result = epok::CollisionLibrary::raycast_segment(origin, displacement, mask
 static int32_t distance(int32_t from,int32_t to)
 ```
 
-- **Declared at:** [line 591](../../../runtime/gameplay_api.hpp#L591)
+- **Declared at:** [line 604](../../../runtime/gameplay_api.hpp#L604)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -410,7 +411,7 @@ auto result = epok::DungeonLibrary::distance(from, to);
 static void explore_everything()
 ```
 
-- **Declared at:** [line 615](../../../runtime/gameplay_api.hpp#L615)
+- **Declared at:** [line 628](../../../runtime/gameplay_api.hpp#L628)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -443,7 +444,7 @@ epok::DungeonLibrary::explore_everything();
 static void explore_room(int32_t room)
 ```
 
-- **Declared at:** [line 613](../../../runtime/gameplay_api.hpp#L613)
+- **Declared at:** [line 626](../../../runtime/gameplay_api.hpp#L626)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -483,7 +484,7 @@ epok::DungeonLibrary::explore_room(room);
 static void forget_explored()
 ```
 
-- **Declared at:** [line 616](../../../runtime/gameplay_api.hpp#L616)
+- **Declared at:** [line 629](../../../runtime/gameplay_api.hpp#L629)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -514,7 +515,7 @@ epok::DungeonLibrary::forget_explored();
 static bool full_map_shown()
 ```
 
-- **Declared at:** [line 609](../../../runtime/gameplay_api.hpp#L609)
+- **Declared at:** [line 622](../../../runtime/gameplay_api.hpp#L622)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `bool`. Check the purpose and failure notes before using the value.
@@ -545,7 +546,7 @@ auto result = epok::DungeonLibrary::full_map_shown();
 static int32_t goal_room()
 ```
 
-- **Declared at:** [line 577](../../../runtime/gameplay_api.hpp#L577)
+- **Declared at:** [line 590](../../../runtime/gameplay_api.hpp#L590)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `int32_t`. Check the purpose and failure notes before using the value.
@@ -576,7 +577,7 @@ auto result = epok::DungeonLibrary::goal_room();
 static DungeonPoint item(uint32_t index)
 ```
 
-- **Declared at:** [line 594](../../../runtime/gameplay_api.hpp#L594)
+- **Declared at:** [line 607](../../../runtime/gameplay_api.hpp#L607)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -616,7 +617,7 @@ auto result = epok::DungeonLibrary::item(index);
 static uint32_t item_count()
 ```
 
-- **Declared at:** [line 592](../../../runtime/gameplay_api.hpp#L592)
+- **Declared at:** [line 605](../../../runtime/gameplay_api.hpp#L605)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -647,7 +648,7 @@ auto result = epok::DungeonLibrary::item_count();
 static DungeonPoint lock(uint32_t index)
 ```
 
-- **Declared at:** [line 597](../../../runtime/gameplay_api.hpp#L597)
+- **Declared at:** [line 610](../../../runtime/gameplay_api.hpp#L610)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -687,7 +688,7 @@ auto result = epok::DungeonLibrary::lock(index);
 static uint32_t lock_count()
 ```
 
-- **Declared at:** [line 595](../../../runtime/gameplay_api.hpp#L595)
+- **Declared at:** [line 608](../../../runtime/gameplay_api.hpp#L608)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -718,7 +719,7 @@ auto result = epok::DungeonLibrary::lock_count();
 static bool minimap_shown()
 ```
 
-- **Declared at:** [line 607](../../../runtime/gameplay_api.hpp#L607)
+- **Declared at:** [line 620](../../../runtime/gameplay_api.hpp#L620)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `bool`. Check the purpose and failure notes before using the value.
@@ -749,7 +750,7 @@ auto result = epok::DungeonLibrary::minimap_shown();
 static int32_t neighbour(int32_t room,uint32_t index)
 ```
 
-- **Declared at:** [line 586](../../../runtime/gameplay_api.hpp#L586)
+- **Declared at:** [line 599](../../../runtime/gameplay_api.hpp#L599)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -791,7 +792,7 @@ auto result = epok::DungeonLibrary::neighbour(room, index);
 static int32_t next_room(int32_t from,int32_t to)
 ```
 
-- **Declared at:** [line 589](../../../runtime/gameplay_api.hpp#L589)
+- **Declared at:** [line 602](../../../runtime/gameplay_api.hpp#L602)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -833,7 +834,7 @@ auto result = epok::DungeonLibrary::next_room(from, to);
 static uint32_t random(uint32_t stream,uint32_t index,uint32_t below)
 ```
 
-- **Declared at:** [line 604](../../../runtime/gameplay_api.hpp#L604)
+- **Declared at:** [line 617](../../../runtime/gameplay_api.hpp#L617)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -877,7 +878,7 @@ auto result = epok::DungeonLibrary::random(stream, index, below);
 static DungeonRoom room(int32_t index)
 ```
 
-- **Declared at:** [line 578](../../../runtime/gameplay_api.hpp#L578)
+- **Declared at:** [line 591](../../../runtime/gameplay_api.hpp#L591)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -917,7 +918,7 @@ auto result = epok::DungeonLibrary::room(index);
 static int32_t room_at(GameplayVector3 point)
 ```
 
-- **Declared at:** [line 573](../../../runtime/gameplay_api.hpp#L573)
+- **Declared at:** [line 586](../../../runtime/gameplay_api.hpp#L586)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -957,7 +958,7 @@ auto result = epok::DungeonLibrary::room_at(point);
 static uint32_t room_count()
 ```
 
-- **Declared at:** [line 571](../../../runtime/gameplay_api.hpp#L571)
+- **Declared at:** [line 584](../../../runtime/gameplay_api.hpp#L584)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -988,7 +989,7 @@ auto result = epok::DungeonLibrary::room_count();
 static bool room_explored(int32_t room)
 ```
 
-- **Declared at:** [line 614](../../../runtime/gameplay_api.hpp#L614)
+- **Declared at:** [line 627](../../../runtime/gameplay_api.hpp#L627)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -1030,7 +1031,7 @@ auto result = epok::DungeonLibrary::room_explored(room);
 static int32_t room_of(ObjectId actor)
 ```
 
-- **Declared at:** [line 575](../../../runtime/gameplay_api.hpp#L575)
+- **Declared at:** [line 588](../../../runtime/gameplay_api.hpp#L588)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -1070,7 +1071,7 @@ auto result = epok::DungeonLibrary::room_of(actor);
 static uint32_t seed()
 ```
 
-- **Declared at:** [line 601](../../../runtime/gameplay_api.hpp#L601)
+- **Declared at:** [line 614](../../../runtime/gameplay_api.hpp#L614)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -1101,7 +1102,7 @@ auto result = epok::DungeonLibrary::seed();
 static void show_full_map(bool full)
 ```
 
-- **Declared at:** [line 608](../../../runtime/gameplay_api.hpp#L608)
+- **Declared at:** [line 621](../../../runtime/gameplay_api.hpp#L621)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -1141,7 +1142,7 @@ epok::DungeonLibrary::show_full_map(full);
 static void show_minimap(bool visible)
 ```
 
-- **Declared at:** [line 606](../../../runtime/gameplay_api.hpp#L606)
+- **Declared at:** [line 619](../../../runtime/gameplay_api.hpp#L619)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -1181,7 +1182,7 @@ epok::DungeonLibrary::show_minimap(visible);
 static int32_t spawn_room()
 ```
 
-- **Declared at:** [line 576](../../../runtime/gameplay_api.hpp#L576)
+- **Declared at:** [line 589](../../../runtime/gameplay_api.hpp#L589)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `int32_t`. Check the purpose and failure notes before using the value.
@@ -1214,7 +1215,7 @@ auto result = epok::DungeonLibrary::spawn_room();
 static DungeonPoint spot(int32_t room,uint32_t index)
 ```
 
-- **Declared at:** [line 600](../../../runtime/gameplay_api.hpp#L600)
+- **Declared at:** [line 613](../../../runtime/gameplay_api.hpp#L613)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -1256,7 +1257,7 @@ auto result = epok::DungeonLibrary::spot(room, index);
 inline ActorData* gameplay_actor_data(ObjectId id)
 ```
 
-- **Declared at:** [line 156](../../../runtime/gameplay_api.hpp#L156)
+- **Declared at:** [line 169](../../../runtime/gameplay_api.hpp#L169)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1296,7 +1297,7 @@ auto result = epok::gameplay_actor_data(id);
 inline ObjectId gameplay_actor_id(DataHandle handle)
 ```
 
-- **Declared at:** [line 157](../../../runtime/gameplay_api.hpp#L157)
+- **Declared at:** [line 170](../../../runtime/gameplay_api.hpp#L170)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1336,7 +1337,7 @@ auto result = epok::gameplay_actor_id(handle);
 inline GameplayCardMetadata& gameplay_card_metadata()
 ```
 
-- **Declared at:** [line 164](../../../runtime/gameplay_api.hpp#L164)
+- **Declared at:** [line 177](../../../runtime/gameplay_api.hpp#L177)
 - **Kind:** `function decl`
 
 **Returns.** Returns `GameplayCardMetadata &`. Check the purpose and failure notes before using the value.
@@ -1367,7 +1368,7 @@ auto result = epok::gameplay_card_metadata();
 inline const char* gameplay_card_slot_name(uint32_t slot)
 ```
 
-- **Declared at:** [line 158](../../../runtime/gameplay_api.hpp#L158)
+- **Declared at:** [line 171](../../../runtime/gameplay_api.hpp#L171)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1407,7 +1408,7 @@ auto result = epok::gameplay_card_slot_name(slot);
 inline DungeonPoint gameplay_dungeon_point(const dungeon::PointData* point)
 ```
 
-- **Declared at:** [line 561](../../../runtime/gameplay_api.hpp#L561)
+- **Declared at:** [line 574](../../../runtime/gameplay_api.hpp#L574)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1447,7 +1448,7 @@ auto result = epok::gameplay_dungeon_point(point);
 inline GameplayVector3 gameplay_dungeon_vector(const int32_t* raw)
 ```
 
-- **Declared at:** [line 560](../../../runtime/gameplay_api.hpp#L560)
+- **Declared at:** [line 573](../../../runtime/gameplay_api.hpp#L573)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1487,7 +1488,7 @@ auto result = epok::gameplay_dungeon_vector(raw);
 inline int16_t gameplay_i16(int32_t value)
 ```
 
-- **Declared at:** [line 159](../../../runtime/gameplay_api.hpp#L159)
+- **Declared at:** [line 172](../../../runtime/gameplay_api.hpp#L172)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1529,7 +1530,7 @@ auto result = epok::gameplay_i16(value);
 inline uint8_t* gameplay_pocket_message()
 ```
 
-- **Declared at:** [line 544](../../../runtime/gameplay_api.hpp#L544)
+- **Declared at:** [line 557](../../../runtime/gameplay_api.hpp#L557)
 - **Kind:** `function decl`
 
 **Returns.** Returns `uint8_t *`. Check the purpose and failure notes before using the value.
@@ -1560,7 +1561,7 @@ auto result = epok::gameplay_pocket_message();
 inline uint8_t& gameplay_pocket_message_size()
 ```
 
-- **Declared at:** [line 545](../../../runtime/gameplay_api.hpp#L545)
+- **Declared at:** [line 558](../../../runtime/gameplay_api.hpp#L558)
 - **Kind:** `function decl`
 
 **Returns.** Returns `uint8_t &`. Check the purpose and failure notes before using the value.
@@ -1591,7 +1592,7 @@ auto result = epok::gameplay_pocket_message_size();
 inline uint32_t* gameplay_save_words()
 ```
 
-- **Declared at:** [line 160](../../../runtime/gameplay_api.hpp#L160)
+- **Declared at:** [line 173](../../../runtime/gameplay_api.hpp#L173)
 - **Kind:** `function decl`
 
 **Returns.** Returns `uint32_t *`. Check the purpose and failure notes before using the value.
@@ -1622,7 +1623,7 @@ auto result = epok::gameplay_save_words();
 inline uint16_t gameplay_u16(uint32_t value)
 ```
 
-- **Declared at:** [line 165](../../../runtime/gameplay_api.hpp#L165)
+- **Declared at:** [line 178](../../../runtime/gameplay_api.hpp#L178)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1662,7 +1663,7 @@ auto result = epok::gameplay_u16(value);
 inline uint8_t gameplay_u8(uint32_t value)
 ```
 
-- **Declared at:** [line 166](../../../runtime/gameplay_api.hpp#L166)
+- **Declared at:** [line 179](../../../runtime/gameplay_api.hpp#L179)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1702,7 +1703,7 @@ auto result = epok::gameplay_u8(value);
 inline GameplayVector3 gameplay_vector(const Fixed* value)
 ```
 
-- **Declared at:** [line 154](../../../runtime/gameplay_api.hpp#L154)
+- **Declared at:** [line 167](../../../runtime/gameplay_api.hpp#L167)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1742,7 +1743,7 @@ auto result = epok::gameplay_vector(value);
 inline void gameplay_vector(GameplayVector3 value,Fixed* output)
 ```
 
-- **Declared at:** [line 155](../../../runtime/gameplay_api.hpp#L155)
+- **Declared at:** [line 168](../../../runtime/gameplay_api.hpp#L168)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1784,7 +1785,7 @@ epok::gameplay_vector(value, output);
 inline GameplayVector3TweenState gameplay_vector_tween(GameplayVector3 from,GameplayVector3 to,Tween timing)
 ```
 
-- **Declared at:** [line 167](../../../runtime/gameplay_api.hpp#L167)
+- **Declared at:** [line 180](../../../runtime/gameplay_api.hpp#L180)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1828,7 +1829,7 @@ auto result = epok::gameplay_vector_tween(from, to, timing);
 inline GameplayVector3 gameplay_vector_tween_value(GameplayVector3TweenState state)
 ```
 
-- **Declared at:** [line 168](../../../runtime/gameplay_api.hpp#L168)
+- **Declared at:** [line 181](../../../runtime/gameplay_api.hpp#L181)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1868,7 +1869,7 @@ auto result = epok::gameplay_vector_tween_value(state);
 static bool analog(uint32_t port)
 ```
 
-- **Declared at:** [line 190](../../../runtime/gameplay_api.hpp#L190)
+- **Declared at:** [line 203](../../../runtime/gameplay_api.hpp#L203)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -1908,7 +1909,7 @@ auto result = epok::InputLibrary::analog(port);
 static InputAxisSample axis(Axis axis,uint32_t port)
 ```
 
-- **Declared at:** [line 202](../../../runtime/gameplay_api.hpp#L202)
+- **Declared at:** [line 215](../../../runtime/gameplay_api.hpp#L215)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -1950,7 +1951,7 @@ auto result = epok::InputLibrary::axis(axis, port);
 static bool connected(uint32_t port)
 ```
 
-- **Declared at:** [line 188](../../../runtime/gameplay_api.hpp#L188)
+- **Declared at:** [line 201](../../../runtime/gameplay_api.hpp#L201)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -1990,7 +1991,7 @@ auto result = epok::InputLibrary::connected(port);
 static bool frame_pressed(Button button,uint32_t port)
 ```
 
-- **Declared at:** [line 198](../../../runtime/gameplay_api.hpp#L198)
+- **Declared at:** [line 211](../../../runtime/gameplay_api.hpp#L211)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2032,7 +2033,7 @@ auto result = epok::InputLibrary::frame_pressed(button, port);
 static bool frame_released(Button button,uint32_t port)
 ```
 
-- **Declared at:** [line 200](../../../runtime/gameplay_api.hpp#L200)
+- **Declared at:** [line 213](../../../runtime/gameplay_api.hpp#L213)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2074,7 +2075,7 @@ auto result = epok::InputLibrary::frame_released(button, port);
 static bool held(Button button,uint32_t port)
 ```
 
-- **Declared at:** [line 192](../../../runtime/gameplay_api.hpp#L192)
+- **Declared at:** [line 205](../../../runtime/gameplay_api.hpp#L205)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2116,7 +2117,7 @@ auto result = epok::InputLibrary::held(button, port);
 static bool pressed(Button button,uint32_t port)
 ```
 
-- **Declared at:** [line 194](../../../runtime/gameplay_api.hpp#L194)
+- **Declared at:** [line 207](../../../runtime/gameplay_api.hpp#L207)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2158,7 +2159,7 @@ auto result = epok::InputLibrary::pressed(button, port);
 static bool released(Button button,uint32_t port)
 ```
 
-- **Declared at:** [line 196](../../../runtime/gameplay_api.hpp#L196)
+- **Declared at:** [line 209](../../../runtime/gameplay_api.hpp#L209)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2202,7 +2203,7 @@ auto result = epok::InputLibrary::released(button, port);
 static bool rumble(uint32_t large,bool small,uint32_t duration_ms,uint32_t port)
 ```
 
-- **Declared at:** [line 173](../../../runtime/gameplay_api.hpp#L173)
+- **Declared at:** [line 186](../../../runtime/gameplay_api.hpp#L186)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2248,7 +2249,7 @@ auto result = epok::InputLibrary::rumble(large, small, duration_ms, port);
 static RumbleSnapshot rumble_snapshot(uint32_t port)
 ```
 
-- **Declared at:** [line 183](../../../runtime/gameplay_api.hpp#L183)
+- **Declared at:** [line 196](../../../runtime/gameplay_api.hpp#L196)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2288,7 +2289,7 @@ auto result = epok::InputLibrary::rumble_snapshot(port);
 static bool rumble_supported(uint32_t port)
 ```
 
-- **Declared at:** [line 179](../../../runtime/gameplay_api.hpp#L179)
+- **Declared at:** [line 192](../../../runtime/gameplay_api.hpp#L192)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2328,7 +2329,7 @@ auto result = epok::InputLibrary::rumble_supported(port);
 static void set_rumble_enabled(bool enabled,uint32_t port)
 ```
 
-- **Declared at:** [line 181](../../../runtime/gameplay_api.hpp#L181)
+- **Declared at:** [line 194](../../../runtime/gameplay_api.hpp#L194)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2370,7 +2371,7 @@ epok::InputLibrary::set_rumble_enabled(enabled, port);
 static void stop_rumble(uint32_t port)
 ```
 
-- **Declared at:** [line 177](../../../runtime/gameplay_api.hpp#L177)
+- **Declared at:** [line 190](../../../runtime/gameplay_api.hpp#L190)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2410,7 +2411,7 @@ epok::InputLibrary::stop_rumble(port);
 static uint32_t key_count()
 ```
 
-- **Declared at:** [line 241](../../../runtime/gameplay_api.hpp#L241)
+- **Declared at:** [line 254](../../../runtime/gameplay_api.hpp#L254)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -2441,7 +2442,7 @@ auto result = epok::LocalizationLibrary::key_count();
 static uint32_t language()
 ```
 
-- **Declared at:** [line 237](../../../runtime/gameplay_api.hpp#L237)
+- **Declared at:** [line 250](../../../runtime/gameplay_api.hpp#L250)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -2472,7 +2473,7 @@ auto result = epok::LocalizationLibrary::language();
 static uint32_t language_count()
 ```
 
-- **Declared at:** [line 239](../../../runtime/gameplay_api.hpp#L239)
+- **Declared at:** [line 252](../../../runtime/gameplay_api.hpp#L252)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -2503,7 +2504,7 @@ auto result = epok::LocalizationLibrary::language_count();
 static void set_language(uint32_t index)
 ```
 
-- **Declared at:** [line 229](../../../runtime/gameplay_api.hpp#L229)
+- **Declared at:** [line 242](../../../runtime/gameplay_api.hpp#L242)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2543,7 +2544,7 @@ epok::LocalizationLibrary::set_language(index);
 static GameplayVector3 add(GameplayVector3 a,GameplayVector3 b)
 ```
 
-- **Declared at:** [line 261](../../../runtime/gameplay_api.hpp#L261)
+- **Declared at:** [line 274](../../../runtime/gameplay_api.hpp#L274)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2585,7 +2586,7 @@ auto result = epok::MathLibrary::add(a, b);
 static uint32_t bit_xor(uint32_t left,uint32_t right)
 ```
 
-- **Declared at:** [line 245](../../../runtime/gameplay_api.hpp#L245)
+- **Declared at:** [line 258](../../../runtime/gameplay_api.hpp#L258)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2627,7 +2628,7 @@ auto result = epok::MathLibrary::bit_xor(left, right);
 static Fixed clamp(Fixed value,Fixed minimum,Fixed maximum)
 ```
 
-- **Declared at:** [line 257](../../../runtime/gameplay_api.hpp#L257)
+- **Declared at:** [line 270](../../../runtime/gameplay_api.hpp#L270)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2671,7 +2672,7 @@ auto result = epok::MathLibrary::clamp(value, minimum, maximum);
 static Fixed cosine_degrees(Fixed degrees)
 ```
 
-- **Declared at:** [line 268](../../../runtime/gameplay_api.hpp#L268)
+- **Declared at:** [line 281](../../../runtime/gameplay_api.hpp#L281)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2711,7 +2712,7 @@ auto result = epok::MathLibrary::cosine_degrees(degrees);
 static Fixed delta_degrees(Fixed from,Fixed to)
 ```
 
-- **Declared at:** [line 275](../../../runtime/gameplay_api.hpp#L275)
+- **Declared at:** [line 288](../../../runtime/gameplay_api.hpp#L288)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2753,7 +2754,7 @@ auto result = epok::MathLibrary::delta_degrees(from, to);
 static Fixed floor(Fixed value)
 ```
 
-- **Declared at:** [line 250](../../../runtime/gameplay_api.hpp#L250)
+- **Declared at:** [line 263](../../../runtime/gameplay_api.hpp#L263)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2793,7 +2794,7 @@ auto result = epok::MathLibrary::floor(value);
 static Fixed heading_degrees(Fixed x,Fixed y)
 ```
 
-- **Declared at:** [line 281](../../../runtime/gameplay_api.hpp#L281)
+- **Declared at:** [line 294](../../../runtime/gameplay_api.hpp#L294)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2835,7 +2836,7 @@ auto result = epok::MathLibrary::heading_degrees(x, y);
 static Fixed length(GameplayVector3 value)
 ```
 
-- **Declared at:** [line 271](../../../runtime/gameplay_api.hpp#L271)
+- **Declared at:** [line 284](../../../runtime/gameplay_api.hpp#L284)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2875,7 +2876,7 @@ auto result = epok::MathLibrary::length(value);
 static Fixed length2(Fixed x,Fixed y)
 ```
 
-- **Declared at:** [line 270](../../../runtime/gameplay_api.hpp#L270)
+- **Declared at:** [line 283](../../../runtime/gameplay_api.hpp#L283)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2917,7 +2918,7 @@ auto result = epok::MathLibrary::length2(x, y);
 static Fixed lerp(Fixed from,Fixed to,Fixed alpha)
 ```
 
-- **Declared at:** [line 258](../../../runtime/gameplay_api.hpp#L258)
+- **Declared at:** [line 271](../../../runtime/gameplay_api.hpp#L271)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -2961,7 +2962,7 @@ auto result = epok::MathLibrary::lerp(from, to, alpha);
 static Fixed move_toward(Fixed from,Fixed to,Fixed max_step)
 ```
 
-- **Declared at:** [line 276](../../../runtime/gameplay_api.hpp#L276)
+- **Declared at:** [line 289](../../../runtime/gameplay_api.hpp#L289)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3005,7 +3006,7 @@ auto result = epok::MathLibrary::move_toward(from, to, max_step);
 static Fixed move_toward_degrees(Fixed from,Fixed to,Fixed max_step)
 ```
 
-- **Declared at:** [line 278](../../../runtime/gameplay_api.hpp#L278)
+- **Declared at:** [line 291](../../../runtime/gameplay_api.hpp#L291)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3049,7 +3050,7 @@ auto result = epok::MathLibrary::move_toward_degrees(from, to, max_step);
 static GameplayVector3 scale(GameplayVector3 value,Fixed amount)
 ```
 
-- **Declared at:** [line 262](../../../runtime/gameplay_api.hpp#L262)
+- **Declared at:** [line 275](../../../runtime/gameplay_api.hpp#L275)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3093,7 +3094,7 @@ auto result = epok::MathLibrary::scale(value, amount);
 static Fixed sine_degrees(Fixed degrees)
 ```
 
-- **Declared at:** [line 267](../../../runtime/gameplay_api.hpp#L267)
+- **Declared at:** [line 280](../../../runtime/gameplay_api.hpp#L280)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3133,7 +3134,7 @@ auto result = epok::MathLibrary::sine_degrees(degrees);
 static Fixed smoothstep(Fixed alpha)
 ```
 
-- **Declared at:** [line 259](../../../runtime/gameplay_api.hpp#L259)
+- **Declared at:** [line 272](../../../runtime/gameplay_api.hpp#L272)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3173,7 +3174,7 @@ auto result = epok::MathLibrary::smoothstep(alpha);
 static Fixed square_root(Fixed value)
 ```
 
-- **Declared at:** [line 269](../../../runtime/gameplay_api.hpp#L269)
+- **Declared at:** [line 282](../../../runtime/gameplay_api.hpp#L282)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3215,7 +3216,7 @@ auto result = epok::MathLibrary::square_root(value);
 static Fixed stick_dead_zone()
 ```
 
-- **Declared at:** [line 296](../../../runtime/gameplay_api.hpp#L296)
+- **Declared at:** [line 309](../../../runtime/gameplay_api.hpp#L309)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `Fixed`. Check the purpose and failure notes before using the value.
@@ -3246,7 +3247,7 @@ auto result = epok::MathLibrary::stick_dead_zone();
 static MovementIntent stick_intent(Fixed x,Fixed y)
 ```
 
-- **Declared at:** [line 297](../../../runtime/gameplay_api.hpp#L297)
+- **Declared at:** [line 310](../../../runtime/gameplay_api.hpp#L310)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3288,7 +3289,7 @@ auto result = epok::MathLibrary::stick_intent(x, y);
 static GameplayVector3 subtract(GameplayVector3 a,GameplayVector3 b)
 ```
 
-- **Declared at:** [line 263](../../../runtime/gameplay_api.hpp#L263)
+- **Declared at:** [line 276](../../../runtime/gameplay_api.hpp#L276)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3332,7 +3333,7 @@ auto result = epok::MathLibrary::subtract(a, b);
 static uint32_t truncate_unsigned(Fixed value)
 ```
 
-- **Declared at:** [line 256](../../../runtime/gameplay_api.hpp#L256)
+- **Declared at:** [line 269](../../../runtime/gameplay_api.hpp#L269)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3372,7 +3373,7 @@ auto result = epok::MathLibrary::truncate_unsigned(value);
 static GameplayVector3 vector3(Fixed x,Fixed y,Fixed z)
 ```
 
-- **Declared at:** [line 260](../../../runtime/gameplay_api.hpp#L260)
+- **Declared at:** [line 273](../../../runtime/gameplay_api.hpp#L273)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3418,7 +3419,7 @@ auto result = epok::MathLibrary::vector3(x, y, z);
 static Fixed wrap_degrees(Fixed degrees)
 ```
 
-- **Declared at:** [line 273](../../../runtime/gameplay_api.hpp#L273)
+- **Declared at:** [line 286](../../../runtime/gameplay_api.hpp#L286)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3460,7 +3461,7 @@ auto result = epok::MathLibrary::wrap_degrees(degrees);
 static uint32_t wrapping_multiply(uint32_t left,uint32_t right)
 ```
 
-- **Declared at:** [line 248](../../../runtime/gameplay_api.hpp#L248)
+- **Declared at:** [line 261](../../../runtime/gameplay_api.hpp#L261)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3502,7 +3503,7 @@ auto result = epok::MathLibrary::wrapping_multiply(left, right);
 static void clear_staged_metadata()
 ```
 
-- **Declared at:** [line 527](../../../runtime/gameplay_api.hpp#L527)
+- **Declared at:** [line 540](../../../runtime/gameplay_api.hpp#L540)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -3533,7 +3534,7 @@ epok::MemoryCardLibrary::clear_staged_metadata();
 static void clear_staged_payload()
 ```
 
-- **Declared at:** [line 522](../../../runtime/gameplay_api.hpp#L522)
+- **Declared at:** [line 535](../../../runtime/gameplay_api.hpp#L535)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -3564,7 +3565,7 @@ epok::MemoryCardLibrary::clear_staged_payload();
 static CardFileSample file(uint32_t index)
 ```
 
-- **Declared at:** [line 521](../../../runtime/gameplay_api.hpp#L521)
+- **Declared at:** [line 534](../../../runtime/gameplay_api.hpp#L534)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3604,7 +3605,7 @@ auto result = epok::MemoryCardLibrary::file(index);
 static bool list(uint32_t port)
 ```
 
-- **Declared at:** [line 517](../../../runtime/gameplay_api.hpp#L517)
+- **Declared at:** [line 530](../../../runtime/gameplay_api.hpp#L530)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3644,7 +3645,7 @@ auto result = epok::MemoryCardLibrary::list(port);
 static uint32_t loaded_word(uint32_t index)
 ```
 
-- **Declared at:** [line 526](../../../runtime/gameplay_api.hpp#L526)
+- **Declared at:** [line 539](../../../runtime/gameplay_api.hpp#L539)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3684,7 +3685,7 @@ auto result = epok::MemoryCardLibrary::loaded_word(index);
 static SavePayload8 payload()
 ```
 
-- **Declared at:** [line 520](../../../runtime/gameplay_api.hpp#L520)
+- **Declared at:** [line 533](../../../runtime/gameplay_api.hpp#L533)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `SavePayload8`. Check the purpose and failure notes before using the value.
@@ -3715,7 +3716,7 @@ auto result = epok::MemoryCardLibrary::payload();
 static bool probe(uint32_t port)
 ```
 
-- **Declared at:** [line 516](../../../runtime/gameplay_api.hpp#L516)
+- **Declared at:** [line 529](../../../runtime/gameplay_api.hpp#L529)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3755,7 +3756,7 @@ auto result = epok::MemoryCardLibrary::probe(port);
 static bool read(uint32_t slot,uint32_t port)
 ```
 
-- **Declared at:** [line 518](../../../runtime/gameplay_api.hpp#L518)
+- **Declared at:** [line 531](../../../runtime/gameplay_api.hpp#L531)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3797,7 +3798,7 @@ auto result = epok::MemoryCardLibrary::read(slot, port);
 static bool read_staged_name(uint32_t port)
 ```
 
-- **Declared at:** [line 534](../../../runtime/gameplay_api.hpp#L534)
+- **Declared at:** [line 547](../../../runtime/gameplay_api.hpp#L547)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3837,7 +3838,7 @@ auto result = epok::MemoryCardLibrary::read_staged_name(port);
 static bool set_staged_name_byte(uint32_t index,uint32_t value)
 ```
 
-- **Declared at:** [line 528](../../../runtime/gameplay_api.hpp#L528)
+- **Declared at:** [line 541](../../../runtime/gameplay_api.hpp#L541)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3879,7 +3880,7 @@ auto result = epok::MemoryCardLibrary::set_staged_name_byte(index, value);
 static bool set_staged_title_byte(uint32_t index,uint32_t value)
 ```
 
-- **Declared at:** [line 531](../../../runtime/gameplay_api.hpp#L531)
+- **Declared at:** [line 544](../../../runtime/gameplay_api.hpp#L544)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3921,7 +3922,7 @@ auto result = epok::MemoryCardLibrary::set_staged_title_byte(index, value);
 static bool set_staged_word(uint32_t index,uint32_t value)
 ```
 
-- **Declared at:** [line 523](../../../runtime/gameplay_api.hpp#L523)
+- **Declared at:** [line 536](../../../runtime/gameplay_api.hpp#L536)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -3963,7 +3964,7 @@ auto result = epok::MemoryCardLibrary::set_staged_word(index, value);
 static MemoryCardSnapshot snapshot()
 ```
 
-- **Declared at:** [line 515](../../../runtime/gameplay_api.hpp#L515)
+- **Declared at:** [line 528](../../../runtime/gameplay_api.hpp#L528)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `MemoryCardSnapshot`. Check the purpose and failure notes before using the value.
@@ -3994,7 +3995,7 @@ auto result = epok::MemoryCardLibrary::snapshot();
 static uint32_t staged_word(uint32_t index)
 ```
 
-- **Declared at:** [line 524](../../../runtime/gameplay_api.hpp#L524)
+- **Declared at:** [line 537](../../../runtime/gameplay_api.hpp#L537)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4034,7 +4035,7 @@ auto result = epok::MemoryCardLibrary::staged_word(index);
 static bool write(uint32_t slot,SavePayload8 payload,uint32_t port)
 ```
 
-- **Declared at:** [line 519](../../../runtime/gameplay_api.hpp#L519)
+- **Declared at:** [line 532](../../../runtime/gameplay_api.hpp#L532)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4078,7 +4079,7 @@ auto result = epok::MemoryCardLibrary::write(slot, payload, port);
 static bool write_staged(uint32_t slot,uint32_t bytes,uint32_t port)
 ```
 
-- **Declared at:** [line 525](../../../runtime/gameplay_api.hpp#L525)
+- **Declared at:** [line 538](../../../runtime/gameplay_api.hpp#L538)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4122,7 +4123,7 @@ auto result = epok::MemoryCardLibrary::write_staged(slot, bytes, port);
 static bool write_staged_named(uint32_t bytes,uint32_t port)
 ```
 
-- **Declared at:** [line 535](../../../runtime/gameplay_api.hpp#L535)
+- **Declared at:** [line 548](../../../runtime/gameplay_api.hpp#L548)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4164,7 +4165,7 @@ auto result = epok::MemoryCardLibrary::write_staged_named(bytes, port);
 static bool burst_effect(effects::Handle handle,uint32_t count)
 ```
 
-- **Declared at:** [line 509](../../../runtime/gameplay_api.hpp#L509)
+- **Declared at:** [line 522](../../../runtime/gameplay_api.hpp#L522)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4206,7 +4207,7 @@ auto result = epok::PlaybackLibrary::burst_effect(handle, count);
 static timeline::Handle effect_sequence(effects::Handle handle)
 ```
 
-- **Declared at:** [line 511](../../../runtime/gameplay_api.hpp#L511)
+- **Declared at:** [line 524](../../../runtime/gameplay_api.hpp#L524)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4246,7 +4247,7 @@ auto result = epok::PlaybackLibrary::effect_sequence(handle);
 static GameplayPlaybackSnapshot effect_state(effects::Handle handle)
 ```
 
-- **Declared at:** [line 510](../../../runtime/gameplay_api.hpp#L510)
+- **Declared at:** [line 523](../../../runtime/gameplay_api.hpp#L523)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4286,7 +4287,7 @@ auto result = epok::PlaybackLibrary::effect_state(handle);
 static bool pause_effect(effects::Handle handle)
 ```
 
-- **Declared at:** [line 507](../../../runtime/gameplay_api.hpp#L507)
+- **Declared at:** [line 520](../../../runtime/gameplay_api.hpp#L520)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4326,7 +4327,7 @@ auto result = epok::PlaybackLibrary::pause_effect(handle);
 static bool pause_sequence(timeline::Handle handle)
 ```
 
-- **Declared at:** [line 502](../../../runtime/gameplay_api.hpp#L502)
+- **Declared at:** [line 515](../../../runtime/gameplay_api.hpp#L515)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4366,7 +4367,7 @@ auto result = epok::PlaybackLibrary::pause_sequence(handle);
 static effects::Handle play_effect(ObjectId component)
 ```
 
-- **Declared at:** [line 505](../../../runtime/gameplay_api.hpp#L505)
+- **Declared at:** [line 518](../../../runtime/gameplay_api.hpp#L518)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4406,7 +4407,7 @@ auto result = epok::PlaybackLibrary::play_effect(component);
 static timeline::Handle play_sequence(ObjectId component)
 ```
 
-- **Declared at:** [line 500](../../../runtime/gameplay_api.hpp#L500)
+- **Declared at:** [line 513](../../../runtime/gameplay_api.hpp#L513)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4446,7 +4447,7 @@ auto result = epok::PlaybackLibrary::play_sequence(component);
 static bool resume_effect(effects::Handle handle)
 ```
 
-- **Declared at:** [line 508](../../../runtime/gameplay_api.hpp#L508)
+- **Declared at:** [line 521](../../../runtime/gameplay_api.hpp#L521)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4486,7 +4487,7 @@ auto result = epok::PlaybackLibrary::resume_effect(handle);
 static bool resume_sequence(timeline::Handle handle)
 ```
 
-- **Declared at:** [line 503](../../../runtime/gameplay_api.hpp#L503)
+- **Declared at:** [line 516](../../../runtime/gameplay_api.hpp#L516)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4526,7 +4527,7 @@ auto result = epok::PlaybackLibrary::resume_sequence(handle);
 static GameplayPlaybackSnapshot sequence_state(timeline::Handle handle)
 ```
 
-- **Declared at:** [line 504](../../../runtime/gameplay_api.hpp#L504)
+- **Declared at:** [line 517](../../../runtime/gameplay_api.hpp#L517)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4566,7 +4567,7 @@ auto result = epok::PlaybackLibrary::sequence_state(handle);
 static bool stop_effect(effects::Handle handle)
 ```
 
-- **Declared at:** [line 506](../../../runtime/gameplay_api.hpp#L506)
+- **Declared at:** [line 519](../../../runtime/gameplay_api.hpp#L519)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4606,7 +4607,7 @@ auto result = epok::PlaybackLibrary::stop_effect(handle);
 static bool stop_sequence(timeline::Handle handle)
 ```
 
-- **Declared at:** [line 501](../../../runtime/gameplay_api.hpp#L501)
+- **Declared at:** [line 514](../../../runtime/gameplay_api.hpp#L514)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4646,7 +4647,7 @@ auto result = epok::PlaybackLibrary::stop_sequence(handle);
 static bool connected(uint32_t port)
 ```
 
-- **Declared at:** [line 547](../../../runtime/gameplay_api.hpp#L547)
+- **Declared at:** [line 560](../../../runtime/gameplay_api.hpp#L560)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4686,7 +4687,7 @@ auto result = epok::PocketStationLibrary::connected(port);
 static bool exit_to_menu(uint32_t port)
 ```
 
-- **Declared at:** [line 556](../../../runtime/gameplay_api.hpp#L556)
+- **Declared at:** [line 569](../../../runtime/gameplay_api.hpp#L569)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4726,7 +4727,7 @@ auto result = epok::PocketStationLibrary::exit_to_menu(port);
 static uint32_t message_byte(uint32_t index)
 ```
 
-- **Declared at:** [line 554](../../../runtime/gameplay_api.hpp#L554)
+- **Declared at:** [line 567](../../../runtime/gameplay_api.hpp#L567)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4766,7 +4767,7 @@ auto result = epok::PocketStationLibrary::message_byte(index);
 static uint32_t receive_message(uint32_t port)
 ```
 
-- **Declared at:** [line 553](../../../runtime/gameplay_api.hpp#L553)
+- **Declared at:** [line 566](../../../runtime/gameplay_api.hpp#L566)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4806,7 +4807,7 @@ auto result = epok::PocketStationLibrary::receive_message(port);
 static uint32_t running_program(uint32_t port)
 ```
 
-- **Declared at:** [line 548](../../../runtime/gameplay_api.hpp#L548)
+- **Declared at:** [line 561](../../../runtime/gameplay_api.hpp#L561)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4846,7 +4847,7 @@ auto result = epok::PocketStationLibrary::running_program(port);
 static bool send_byte(uint32_t value,uint32_t port)
 ```
 
-- **Declared at:** [line 551](../../../runtime/gameplay_api.hpp#L551)
+- **Declared at:** [line 564](../../../runtime/gameplay_api.hpp#L564)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4888,7 +4889,7 @@ auto result = epok::PocketStationLibrary::send_byte(value, port);
 static bool send_bytes(uint32_t first,uint32_t second,uint32_t third,uint32_t fourth,uint32_t count,uint32_t port)
 ```
 
-- **Declared at:** [line 552](../../../runtime/gameplay_api.hpp#L552)
+- **Declared at:** [line 565](../../../runtime/gameplay_api.hpp#L565)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4938,7 +4939,7 @@ auto result = epok::PocketStationLibrary::send_bytes(first, second, third, fourt
 static bool set_led(bool on,uint32_t port)
 ```
 
-- **Declared at:** [line 557](../../../runtime/gameplay_api.hpp#L557)
+- **Declared at:** [line 570](../../../runtime/gameplay_api.hpp#L570)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -4980,7 +4981,7 @@ auto result = epok::PocketStationLibrary::set_led(on, port);
 static bool set_value(uint32_t index,int32_t value,uint32_t port)
 ```
 
-- **Declared at:** [line 550](../../../runtime/gameplay_api.hpp#L550)
+- **Declared at:** [line 563](../../../runtime/gameplay_api.hpp#L563)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -5024,7 +5025,7 @@ auto result = epok::PocketStationLibrary::set_value(index, value, port);
 static bool start_program(uint32_t block,uint32_t parameter,uint32_t port)
 ```
 
-- **Declared at:** [line 555](../../../runtime/gameplay_api.hpp#L555)
+- **Declared at:** [line 568](../../../runtime/gameplay_api.hpp#L568)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -5068,7 +5069,7 @@ auto result = epok::PocketStationLibrary::start_program(block, parameter, port);
 static int32_t value(uint32_t index,uint32_t port)
 ```
 
-- **Declared at:** [line 549](../../../runtime/gameplay_api.hpp#L549)
+- **Declared at:** [line 562](../../../runtime/gameplay_api.hpp#L562)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -5110,7 +5111,7 @@ auto result = epok::PocketStationLibrary::value(index, port);
 static void clear_skeletal_queries()
 ```
 
-- **Declared at:** [line 496](../../../runtime/gameplay_api.hpp#L496)
+- **Declared at:** [line 509](../../../runtime/gameplay_api.hpp#L509)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -5141,7 +5142,7 @@ epok::ResourceLibrary::clear_skeletal_queries();
 static SkeletalQuerySnapshot skeletal_queries()
 ```
 
-- **Declared at:** [line 495](../../../runtime/gameplay_api.hpp#L495)
+- **Declared at:** [line 508](../../../runtime/gameplay_api.hpp#L508)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `SkeletalQuerySnapshot`. Check the purpose and failure notes before using the value.
@@ -5172,7 +5173,7 @@ auto result = epok::ResourceLibrary::skeletal_queries();
 static ResourceSnapshot snapshot()
 ```
 
-- **Declared at:** [line 494](../../../runtime/gameplay_api.hpp#L494)
+- **Declared at:** [line 507](../../../runtime/gameplay_api.hpp#L507)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `ResourceSnapshot`. Check the purpose and failure notes before using the value.
@@ -5203,7 +5204,7 @@ auto result = epok::ResourceLibrary::snapshot();
 static ObjectId active_camera_actor()
 ```
 
-- **Declared at:** [line 488](../../../runtime/gameplay_api.hpp#L488)
+- **Declared at:** [line 501](../../../runtime/gameplay_api.hpp#L501)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `ObjectId`. Check the purpose and failure notes before using the value.
@@ -5234,7 +5235,7 @@ auto result = epok::SceneLibrary::active_camera_actor();
 static FogSettings fog()
 ```
 
-- **Declared at:** [line 464](../../../runtime/gameplay_api.hpp#L464)
+- **Declared at:** [line 477](../../../runtime/gameplay_api.hpp#L477)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `FogSettings`. Check the purpose and failure notes before using the value.
@@ -5265,7 +5266,7 @@ auto result = epok::SceneLibrary::fog();
 static ProjectedPoint project(GameplayVector3 world)
 ```
 
-- **Declared at:** [line 490](../../../runtime/gameplay_api.hpp#L490)
+- **Declared at:** [line 503](../../../runtime/gameplay_api.hpp#L503)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -5305,7 +5306,7 @@ auto result = epok::SceneLibrary::project(world);
 static bool request(uint32_t index)
 ```
 
-- **Declared at:** [line 453](../../../runtime/gameplay_api.hpp#L453)
+- **Declared at:** [line 466](../../../runtime/gameplay_api.hpp#L466)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -5345,7 +5346,7 @@ auto result = epok::SceneLibrary::request(index);
 static bool request_with_transition(uint32_t index,GameplayTransitionOptions value)
 ```
 
-- **Declared at:** [line 454](../../../runtime/gameplay_api.hpp#L454)
+- **Declared at:** [line 467](../../../runtime/gameplay_api.hpp#L467)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -5389,7 +5390,7 @@ auto result = epok::SceneLibrary::request_with_transition(index, value);
 static uint32_t screen_fade()
 ```
 
-- **Declared at:** [line 481](../../../runtime/gameplay_api.hpp#L481)
+- **Declared at:** [line 494](../../../runtime/gameplay_api.hpp#L494)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -5420,7 +5421,7 @@ auto result = epok::SceneLibrary::screen_fade();
 static bool set_camera(ObjectId actor)
 ```
 
-- **Declared at:** [line 489](../../../runtime/gameplay_api.hpp#L489)
+- **Declared at:** [line 502](../../../runtime/gameplay_api.hpp#L502)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -5460,7 +5461,7 @@ auto result = epok::SceneLibrary::set_camera(actor);
 static bool set_fog(FogSettings value)
 ```
 
-- **Declared at:** [line 465](../../../runtime/gameplay_api.hpp#L465)
+- **Declared at:** [line 478](../../../runtime/gameplay_api.hpp#L478)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -5500,7 +5501,7 @@ auto result = epok::SceneLibrary::set_fog(value);
 static void set_screen_fade(uint32_t value)
 ```
 
-- **Declared at:** [line 482](../../../runtime/gameplay_api.hpp#L482)
+- **Declared at:** [line 495](../../../runtime/gameplay_api.hpp#L495)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -5540,7 +5541,7 @@ epok::SceneLibrary::set_screen_fade(value);
 static SceneSnapshot snapshot()
 ```
 
-- **Declared at:** [line 451](../../../runtime/gameplay_api.hpp#L451)
+- **Declared at:** [line 464](../../../runtime/gameplay_api.hpp#L464)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `SceneSnapshot`. Check the purpose and failure notes before using the value.
@@ -5571,7 +5572,7 @@ auto result = epok::SceneLibrary::snapshot();
 static GameplayTransitionSnapshot transition_snapshot()
 ```
 
-- **Declared at:** [line 452](../../../runtime/gameplay_api.hpp#L452)
+- **Declared at:** [line 465](../../../runtime/gameplay_api.hpp#L465)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `GameplayTransitionSnapshot`. Check the purpose and failure notes before using the value.
@@ -5602,7 +5603,7 @@ auto result = epok::SceneLibrary::transition_snapshot();
 SpatialQueryBatch& batch()
 ```
 
-- **Declared at:** [line 441](../../../runtime/gameplay_api.hpp#L441)
+- **Declared at:** [line 454](../../../runtime/gameplay_api.hpp#L454)
 - **Kind:** `cxx method`
 
 **Returns.** Returns `SpatialQueryBatch &`. Check the purpose and failure notes before using the value.
@@ -5635,7 +5636,7 @@ auto result = object.batch();
 void begin_play()override
 ```
 
-- **Declared at:** [line 443](../../../runtime/gameplay_api.hpp#L443)
+- **Declared at:** [line 456](../../../runtime/gameplay_api.hpp#L456)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -5668,7 +5669,7 @@ object.begin_play();
 uint64_t class_id()const override
 ```
 
-- **Declared at:** [line 412](../../../runtime/gameplay_api.hpp#L412)
+- **Declared at:** [line 425](../../../runtime/gameplay_api.hpp#L425)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint64_t`. Check the purpose and failure notes before using the value.
@@ -5701,7 +5702,7 @@ auto result = object.class_id();
 void end_play(EndPlayReason)override
 ```
 
-- **Declared at:** [line 446](../../../runtime/gameplay_api.hpp#L446)
+- **Declared at:** [line 459](../../../runtime/gameplay_api.hpp#L459)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -5743,7 +5744,7 @@ object.end_play(arg1);
 SpatialQueryBatch* live_batch()
 ```
 
-- **Declared at:** [line 442](../../../runtime/gameplay_api.hpp#L442)
+- **Declared at:** [line 455](../../../runtime/gameplay_api.hpp#L455)
 - **Kind:** `cxx method`
 
 **Returns.** Returns `SpatialQueryBatch *`. Check the purpose and failure notes before using the value.
@@ -5776,7 +5777,7 @@ auto result = object.live_batch();
 MoveSample move(ObjectId actor,GameplayVector3 displacement,uint32_t mask)
 ```
 
-- **Declared at:** [line 432](../../../runtime/gameplay_api.hpp#L432)
+- **Declared at:** [line 445](../../../runtime/gameplay_api.hpp#L445)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -5822,7 +5823,7 @@ auto result = object.move(actor, displacement, mask);
 void on_disable()override
 ```
 
-- **Declared at:** [line 445](../../../runtime/gameplay_api.hpp#L445)
+- **Declared at:** [line 458](../../../runtime/gameplay_api.hpp#L458)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -5855,7 +5856,7 @@ object.on_disable();
 void on_enable()override
 ```
 
-- **Declared at:** [line 444](../../../runtime/gameplay_api.hpp#L444)
+- **Declared at:** [line 457](../../../runtime/gameplay_api.hpp#L457)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -5888,7 +5889,7 @@ object.on_enable();
 bool publish_actor(ObjectId actor)
 ```
 
-- **Declared at:** [line 415](../../../runtime/gameplay_api.hpp#L415)
+- **Declared at:** [line 428](../../../runtime/gameplay_api.hpp#L428)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -5930,7 +5931,7 @@ auto result = object.publish_actor(actor);
 CollisionHitPair raycast_pair(GameplayVector3 first_origin,GameplayVector3 first_displacement,GameplayVector3 second_origin,GameplayVector3 second_displacement,uint32_t mask,ObjectId ignore,bool triggers)
 ```
 
-- **Declared at:** [line 424](../../../runtime/gameplay_api.hpp#L424)
+- **Declared at:** [line 437](../../../runtime/gameplay_api.hpp#L437)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -5984,7 +5985,7 @@ auto result = object.raycast_pair(first_origin, first_displacement, second_origi
 CollisionHitSample raycast_segment(GameplayVector3 origin,GameplayVector3 displacement,uint32_t mask,ObjectId ignore,bool triggers)
 ```
 
-- **Declared at:** [line 418](../../../runtime/gameplay_api.hpp#L418)
+- **Declared at:** [line 431](../../../runtime/gameplay_api.hpp#L431)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -6034,7 +6035,7 @@ auto result = object.raycast_segment(origin, displacement, mask, ignore, trigger
 void reset_queries()
 ```
 
-- **Declared at:** [line 414](../../../runtime/gameplay_api.hpp#L414)
+- **Declared at:** [line 427](../../../runtime/gameplay_api.hpp#L427)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -6067,7 +6068,7 @@ object.reset_queries();
 void tick(Fixed)override
 ```
 
-- **Declared at:** [line 447](../../../runtime/gameplay_api.hpp#L447)
+- **Declared at:** [line 460](../../../runtime/gameplay_api.hpp#L460)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -6097,6 +6098,52 @@ object.tick(arg1);
 
 **Trade-offs and warnings.** Call it only in the lifecycle phase described by the module. Validate indices, capacities and object state before use.
 
+<a id="epok-splinelibrary-sample-1"></a>
+
+## `epok::SplineLibrary::sample`
+
+**Purpose.** Performs `sample` as part of the gameplay api module.
+
+**Exact declaration**
+
+```cpp
+static SplinePose sample(uint32_t channel,Fixed distance,Fixed lateral,Fixed height)
+```
+
+- **Declared at:** [line 49](../../../runtime/gameplay_api.hpp#L49)
+- **Kind:** `cxx method`; qualifiers: `static`
+
+**Parameters**
+
+| Name | Type | Role | Meaning |
+| --- | --- | --- | --- |
+| `channel` | `uint32_t` | Input | Value supplied for `channel`. See the exact type and module contract. |
+| `distance` | `Fixed` | Input | Value supplied for `distance`. See the exact type and module contract. |
+| `lateral` | `Fixed` | Input | Value supplied for `lateral`. See the exact type and module contract. |
+| `height` | `Fixed` | Input | Value supplied for `height`. See the exact type and module contract. |
+
+**Returns.** Returns `SplinePose`. Check the purpose and failure notes before using the value.
+
+**Use it when.** You need the gameplay api module and the preconditions in the declaration are already satisfied.
+
+**Usage pattern**
+
+```cpp
+#include "gameplay_api.hpp"
+
+// Assume these named values have been initialized with valid data:
+// uint32_t channel
+// Fixed distance
+// Fixed lateral
+// Fixed height
+
+auto result = epok::SplineLibrary::sample(channel, distance, lateral, height);
+```
+
+**Why choose it.** It provides direct, allocation-conscious access to the gameplay api module. No exception-based error path is implied by the signature.
+
+**Trade-offs and warnings.** Call it only in the lifecycle phase described by the module. Validate indices, capacities and object state before use.
+
 <a id="epok-timelibrary-paused-1"></a>
 
 ## `epok::TimeLibrary::paused`
@@ -6109,7 +6156,7 @@ object.tick(arg1);
 static bool paused()
 ```
 
-- **Declared at:** [line 221](../../../runtime/gameplay_api.hpp#L221)
+- **Declared at:** [line 234](../../../runtime/gameplay_api.hpp#L234)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `bool`. Check the purpose and failure notes before using the value.
@@ -6140,7 +6187,7 @@ auto result = epok::TimeLibrary::paused();
 static void set_paused(bool paused)
 ```
 
-- **Declared at:** [line 223](../../../runtime/gameplay_api.hpp#L223)
+- **Declared at:** [line 236](../../../runtime/gameplay_api.hpp#L236)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -6180,7 +6227,7 @@ epok::TimeLibrary::set_paused(paused);
 static TimeSnapshot snapshot()
 ```
 
-- **Declared at:** [line 214](../../../runtime/gameplay_api.hpp#L214)
+- **Declared at:** [line 227](../../../runtime/gameplay_api.hpp#L227)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Returns.** Returns `TimeSnapshot`. Check the purpose and failure notes before using the value.
@@ -6211,7 +6258,7 @@ auto result = epok::TimeLibrary::snapshot();
 static Vector3TweenAdvanceSample vector_tween_advance(GameplayVector3TweenState state,Fixed delta_seconds)
 ```
 
-- **Declared at:** [line 321](../../../runtime/gameplay_api.hpp#L321)
+- **Declared at:** [line 334](../../../runtime/gameplay_api.hpp#L334)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -6253,7 +6300,7 @@ auto result = epok::UtilityVectorLibrary::vector_tween_advance(state, delta_seco
 static GameplayVector3TweenState vector_tween_cancel(GameplayVector3TweenState state)
 ```
 
-- **Declared at:** [line 322](../../../runtime/gameplay_api.hpp#L322)
+- **Declared at:** [line 335](../../../runtime/gameplay_api.hpp#L335)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -6293,7 +6340,7 @@ auto result = epok::UtilityVectorLibrary::vector_tween_cancel(state);
 static GameplayVector3TweenState vector_tween_schedule(GameplayVector3 from,GameplayVector3 to,Fixed seconds,Ease easing,Fixed delay_seconds,TweenLoop loop,uint32_t legs)
 ```
 
-- **Declared at:** [line 320](../../../runtime/gameplay_api.hpp#L320)
+- **Declared at:** [line 333](../../../runtime/gameplay_api.hpp#L333)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -6345,7 +6392,7 @@ auto result = epok::UtilityVectorLibrary::vector_tween_schedule(from, to, second
 static GameplayVector3TweenState vector_tween_start(GameplayVector3 from,GameplayVector3 to,Fixed seconds,Ease easing)
 ```
 
-- **Declared at:** [line 319](../../../runtime/gameplay_api.hpp#L319)
+- **Declared at:** [line 332](../../../runtime/gameplay_api.hpp#L332)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -6391,7 +6438,7 @@ auto result = epok::UtilityVectorLibrary::vector_tween_start(from, to, seconds, 
 static GameplayVector3 vector_tween_value(GameplayVector3TweenState state)
 ```
 
-- **Declared at:** [line 323](../../../runtime/gameplay_api.hpp#L323)
+- **Declared at:** [line 336](../../../runtime/gameplay_api.hpp#L336)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -6431,7 +6478,7 @@ auto result = epok::UtilityVectorLibrary::vector_tween_value(state);
 static ObjectBatch8 overlap_box_2d(GameplayVector2 center,GameplayVector2 half_extents,uint32_t mask,bool triggers)
 ```
 
-- **Declared at:** [line 338](../../../runtime/gameplay_api.hpp#L338)
+- **Declared at:** [line 351](../../../runtime/gameplay_api.hpp#L351)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -6479,7 +6526,7 @@ auto result = epok::World2DLibrary::overlap_box_2d(center, half_extents, mask, t
 static CollisionHit2DSample raycast_2d(GameplayVector2 origin,GameplayVector2 displacement,uint32_t mask,bool triggers)
 ```
 
-- **Declared at:** [line 329](../../../runtime/gameplay_api.hpp#L329)
+- **Declared at:** [line 342](../../../runtime/gameplay_api.hpp#L342)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -6525,7 +6572,7 @@ auto result = epok::World2DLibrary::raycast_2d(origin, displacement, mask, trigg
 static GameplayVector2 screen_to_world(GameplayCamera2D value,GameplayVector2 screen)
 ```
 
-- **Declared at:** [line 346](../../../runtime/gameplay_api.hpp#L346)
+- **Declared at:** [line 359](../../../runtime/gameplay_api.hpp#L359)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -6567,7 +6614,7 @@ auto result = epok::World2DLibrary::screen_to_world(value, screen);
 static GameplayVector2 world_to_screen(GameplayCamera2D value,GameplayVector2 world)
 ```
 
-- **Declared at:** [line 345](../../../runtime/gameplay_api.hpp#L345)
+- **Declared at:** [line 358](../../../runtime/gameplay_api.hpp#L358)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
