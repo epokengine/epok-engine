@@ -164,7 +164,9 @@ mkpsxiso -y disc.xml
 
 Outputs are `epok.bin` and `epok.cue`. Boot the CUE in a compatible emulator, retaining the neighboring BIN. This image uses `SYSTEM.CNF` to load `EPOK.EXE`; OpenBIOS boot and XA playback are covered by integration tests. No proprietary Sony license sectors or BIOS are distributed; real-console boot depends on the user's loading setup and is not verified. The XA converter is only needed when importing/regenerating assets, not when building a complete export.
 
-From the editor, **File > Package PSX Disc...** packages a physical-disc target even when the game has no XA music or streaming data. Choose the target region and output format, then provide a system-area license file you are authorized to use. Epok stores this local path in `UserSettings/DiscExport.epokprefs`, which is not part of the project source. BIN/CUE is the recommended format for PlayStation CD-Rs; ISO is provided for burners that accept only that extension. A compatible loader or modchip is still required for CD-R media because its SCEx pregroove cannot be written by ordinary CD burners.
+From the editor, **Build > Package PSX Disc...** builds a disc image even when the game has no XA music or streaming data. Choose the output format and the region for the disc's volume label. Leave **System-area license (optional)** blank for homebrew with a compatible modchip or loader. If your setup requires a valid PlayStation system area, you can supply your own license file. Epok saves this path in the local `UserSettings/DiscExport.epokprefs` file.
+
+Use BIN/CUE for PlayStation CD-Rs. ISO is available for burners that accept only that extension. CD-R boot compatibility depends on the console's BIOS and its modchip or loader. Some BIOS versions check the system-area logo separately from the disc's SCEx signal.
 
 
 Skeletal meshes use `Animator` for clip selection/play/pause/resume/stop. Geometry, skeletons and quantized 30 Hz clips are shared; one bone transforms each vertex. No FBX parser runs on the console. See the editor repository `docs/skeletal.md` for the profile and authoring limits.

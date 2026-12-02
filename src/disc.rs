@@ -70,19 +70,16 @@ impl Settings {
     pub fn save(&self, root: &Path) -> Result<(), String> {
         crate::project::write_changed(&Self::path(root), &crate::document::to_vec(self)?)
     }
-    pub fn license_path(&self, root: &Path) -> Result<PathBuf, String> {
+    pub fn license_path(&self, root: &Path) -> Result<Option<PathBuf>, String> {
         let value = self.license_file.trim();
         if value.is_empty() {
-            return Err(
-                "Choose a PlayStation system-area license file before packaging a physical disc."
-                    .into(),
-            );
+            return Ok(None);
         }
         let path = crate::project::Config::path(root, value);
         if !path.is_file() {
             return Err(format!("License file not found: {}", path.display()));
         }
-        Ok(path)
+        Ok(Some(path))
     }
 }
 fn xml(value: &str) -> String {
@@ -155,6 +152,22 @@ pub fn run_for(
         }
     }
 }
+fn manifest_header(format: ImageFormat, volume: &str, license: Option<&Path>) -> String {
+    let output = match format {
+        ImageFormat::BinCue => r#"image_name="epok.bin" cue_sheet="epok.cue""#,
+        ImageFormat::Iso => r#"image_name="epok.iso""#,
+    };
+    let license = license
+        .map(|path| {
+            let path = xml(&path.to_string_lossy().replace('\\', "/"));
+            format!(r#"<license file="{path}"/>"#)
+        })
+        .unwrap_or_default();
+    format!(
+        "<?xml version=\"1.0\"?>\n<iso_project {output}><track type=\"data\">{license}<identifiers system=\"PLAYSTATION\" application=\"PLAYSTATION\" volume=\"{volume}\"/>"
+    )
+}
+
 pub fn manifest(build: &Path, music: &[String]) -> Result<(), String> {
     manifest_inner(build, music, false)
 }
@@ -193,42 +206,26 @@ fn manifest_inner(build: &Path, music: &[String], force: bool) -> Result<(), Str
         .collect::<String>();
     entries += &music.iter().map(|name|format!("<file name=\"{name}\" type=\"mixed\" source=\"music/{name}\" date=\"20200101000000\"/>\n")).collect::<String>();
     entries += &videos.iter().map(|name|format!("<file name=\"{name}\" type=\"mixed\" source=\"video/{name}\" date=\"20200101000000\"/>\n")).collect::<String>();
+    let header = manifest_header(ImageFormat::BinCue, "EPOK", None);
     let xml = format!(
-        "<?xml version=\"1.0\"?>\n<iso_project image_name=\"epok.bin\" cue_sheet=\"epok.cue\"><track type=\"data\"><identifiers system=\"PLAYSTATION\" application=\"PLAYSTATION\" volume=\"EPOK\"/><directory_tree><file name=\"SYSTEM.CNF\" source=\"SYSTEM.CNF\" date=\"20200101000000\"/><file name=\"EPOK.EXE\" source=\"epok.ps-exe\" date=\"20200101000000\"/>{entries}</directory_tree></track></iso_project>\n"
+        "{header}<directory_tree><file name=\"SYSTEM.CNF\" source=\"SYSTEM.CNF\" date=\"20200101000000\"/><file name=\"EPOK.EXE\" source=\"epok.ps-exe\" date=\"20200101000000\"/>{entries}</directory_tree></track></iso_project>\n"
     );
     crate::project::write_changed(&build.join("disc.xml"), xml.as_bytes())
 }
 pub fn physical_manifest(root: &Path, build: &Path, settings: &Settings) -> Result<(), String> {
     let license = settings.license_path(root)?;
-    if !build.join("disc.xml").is_file() {
+    let manifest = build.join("disc.xml");
+    if !manifest.is_file() {
         manifest_inner(build, &[], true)?;
     }
-    let source = fs::read_to_string(build.join("disc.xml")).map_err(|e| e.to_string())?;
-    let image = match settings.format {
-        ImageFormat::BinCue => "image_name=\"epok.bin\" cue_sheet=\"epok.cue\"",
-        ImageFormat::Iso => "image_name=\"epok.iso\"",
-    };
-    let source = source
-        .replacen("image_name=\"epok.bin\" cue_sheet=\"epok.cue\"", image, 1)
-        .replacen(
-            "volume=\"EPOK\"",
-            &format!("volume=\"EPOK-{}\"", settings.region.code()),
-            1,
-        )
-        .replacen(
-            "<track type=\"data\">",
-            &format!(
-                "<track type=\"data\"><license file=\"{}\"/>",
-                xml(&license.to_string_lossy().replace('\\', "/"))
-            ),
-            1,
-        );
-    if !source.contains("<license file=") {
-        return Err(
-            "Disc manifest does not contain a data track for the system-area license.".into(),
-        );
-    }
-    crate::project::write_changed(&build.join("disc.xml"), source.as_bytes())
+    let source = fs::read_to_string(&manifest).map_err(|e| e.to_string())?;
+    let (_, files) = source
+        .split_once("<directory_tree>")
+        .ok_or("Disc manifest does not contain a directory tree.")?;
+    let volume = format!("EPOK-{}", settings.region.code());
+    let header = manifest_header(settings.format, &volume, license.as_deref());
+    let source = format!("{header}<directory_tree>{files}");
+    crate::project::write_changed(&manifest, source.as_bytes())
 }
 pub fn build(
     root: &Path,
@@ -346,6 +343,24 @@ mod tests {
     }
 
     #[test]
+    fn physical_disc_manifest_builds_homebrew_with_default_settings() {
+        let root =
+            std::env::temp_dir().join(format!("epok-homebrew-disc-{}", uuid::Uuid::new_v4()));
+        let build = root.join(".epok/build");
+        let settings = super::Settings::load(&root).unwrap();
+
+        super::physical_manifest(&root, &build, &settings).unwrap();
+
+        let xml = std::fs::read_to_string(build.join("disc.xml")).unwrap();
+        assert!(xml.contains("image_name=\"epok.bin\" cue_sheet=\"epok.cue\""));
+        assert!(xml.contains("name=\"SYSTEM.CNF\"") && xml.contains("name=\"EPOK.EXE\""));
+        assert!(!xml.contains("<license"));
+        let system = std::fs::read_to_string(build.join("SYSTEM.CNF")).unwrap();
+        assert!(system.starts_with("BOOT = cdrom:\\EPOK.EXE;1\r\n"));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn physical_disc_manifest_injects_user_license_and_iso_target() {
         let root =
             std::env::temp_dir().join(format!("epok-physical-disc-{}", uuid::Uuid::new_v4()));
@@ -353,21 +368,33 @@ mod tests {
         std::fs::create_dir_all(&build).unwrap();
         let license = root.join("license.dat");
         std::fs::write(&license, [0_u8; 2336]).unwrap();
-        super::physical_manifest(
-            &root,
-            &build,
-            &super::Settings {
-                region: super::Region::Scee,
-                format: super::ImageFormat::Iso,
-                license_file: "license.dat".into(),
-            },
-        )
-        .unwrap();
+        super::manifest(&build, &["TRACK.XA".into()]).unwrap();
+        let mut settings = super::Settings {
+            region: super::Region::Scee,
+            format: super::ImageFormat::Iso,
+            license_file: "license.dat".into(),
+        };
+        super::physical_manifest(&root, &build, &settings).unwrap();
         let xml = std::fs::read_to_string(build.join("disc.xml")).unwrap();
         assert!(xml.contains("image_name=\"epok.iso\""));
         assert!(!xml.contains("cue_sheet="));
         assert!(xml.contains("volume=\"EPOK-SCEE\""));
         assert!(xml.contains("<license file=\""));
+
+        settings.license_file = "missing.dat".into();
+        assert!(super::physical_manifest(&root, &build, &settings).is_err());
+        assert_eq!(
+            std::fs::read_to_string(build.join("disc.xml")).unwrap(),
+            xml
+        );
+
+        settings.license_file = " \t".into();
+        settings.format = super::ImageFormat::BinCue;
+        super::physical_manifest(&root, &build, &settings).unwrap();
+        let xml = std::fs::read_to_string(build.join("disc.xml")).unwrap();
+        assert!(xml.contains("image_name=\"epok.bin\" cue_sheet=\"epok.cue\""));
+        assert!(xml.contains("type=\"mixed\" source=\"music/TRACK.XA\""));
+        assert!(!xml.contains("<license"));
         std::fs::remove_dir_all(root).unwrap();
     }
 }

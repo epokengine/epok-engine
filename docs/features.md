@@ -671,8 +671,8 @@ See [Play targets and loading](play.md).
   `SCENEnn.BIN` files and load into one shared RAM region behind the loading
   screen, with a progress bar of the bytes read. See
   [Scenes outside the executable](scene-files.md).
-- **Executable and disc packaging.** Produce a PS-X EXE; package ISO or BIN/CUE
-  with XA/external geometry and a user-supplied system-area license when required.
+- **Executable and disc packaging.** Produce a PS-X EXE or package ISO or BIN/CUE
+  with XA, external geometry and optional system-area license data.
 - **PS-EXE packages.** Export a verified ZIP holding the executable, the PCDrv
   files it reads, a manifest, launch instructions and notices, for
   PCDrv-compatible loaders. See [Export PS-EXE](ps-exe-export.md).
