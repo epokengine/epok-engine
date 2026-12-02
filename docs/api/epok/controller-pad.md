@@ -34,7 +34,7 @@ This module covers SIO0 controller polling and DualShock configuration. It docum
 uint8_t getAdc(Pad pad,unsigned axis)const
 ```
 
-- **Declared at:** [line 207](../../../runtime/controller_pad.hpp#L207)
+- **Declared at:** [line 212](../../../runtime/controller_pad.hpp#L212)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -78,7 +78,7 @@ auto result = object.getAdc(pad, axis);
 uint8_t getPadType(Pad pad)const
 ```
 
-- **Declared at:** [line 206](../../../runtime/controller_pad.hpp#L206)
+- **Declared at:** [line 211](../../../runtime/controller_pad.hpp#L211)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -120,7 +120,7 @@ auto result = object.getPadType(pad);
 void initialize(bool enable_rumble=false)
 ```
 
-- **Declared at:** [line 197](../../../runtime/controller_pad.hpp#L197)
+- **Declared at:** [line 202](../../../runtime/controller_pad.hpp#L202)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -162,7 +162,7 @@ object.initialize(enable_rumble);
 bool isButtonPressed(Pad pad,Button button)const
 ```
 
-- **Declared at:** [line 205](../../../runtime/controller_pad.hpp#L205)
+- **Declared at:** [line 210](../../../runtime/controller_pad.hpp#L210)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -206,7 +206,7 @@ auto result = object.isButtonPressed(pad, button);
 bool isPadConnected(Pad pad)const
 ```
 
-- **Declared at:** [line 204](../../../runtime/controller_pad.hpp#L204)
+- **Declared at:** [line 209](../../../runtime/controller_pad.hpp#L209)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -248,7 +248,7 @@ auto result = object.isPadConnected(pad);
 bool rumbleProbing(unsigned p)const
 ```
 
-- **Declared at:** [line 209](../../../runtime/controller_pad.hpp#L209)
+- **Declared at:** [line 214](../../../runtime/controller_pad.hpp#L214)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -290,7 +290,7 @@ auto result = object.rumbleProbing(p);
 bool rumbleSupported(unsigned p)const
 ```
 
-- **Declared at:** [line 208](../../../runtime/controller_pad.hpp#L208)
+- **Declared at:** [line 213](../../../runtime/controller_pad.hpp#L213)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -332,7 +332,7 @@ auto result = object.rumbleSupported(p);
 void setRumble(unsigned p,uint8_t large,bool small,uint32_t remaining_us)
 ```
 
-- **Declared at:** [line 211](../../../runtime/controller_pad.hpp#L211)
+- **Declared at:** [line 216](../../../runtime/controller_pad.hpp#L216)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -380,7 +380,7 @@ object.setRumble(p, large, small, remaining_us);
 void stopRumble()
 ```
 
-- **Declared at:** [line 218](../../../runtime/controller_pad.hpp#L218)
+- **Declared at:** [line 223](../../../runtime/controller_pad.hpp#L223)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -415,7 +415,7 @@ object.stopRumble();
 void synchronize(uint32_t now)
 ```
 
-- **Declared at:** [line 190](../../../runtime/controller_pad.hpp#L190)
+- **Declared at:** [line 195](../../../runtime/controller_pad.hpp#L195)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -457,7 +457,7 @@ object.synchronize(now);
 const TransferTrace& trace(unsigned p=0)const
 ```
 
-- **Declared at:** [line 210](../../../runtime/controller_pad.hpp#L210)
+- **Declared at:** [line 215](../../../runtime/controller_pad.hpp#L215)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**

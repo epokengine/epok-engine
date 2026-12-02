@@ -86,7 +86,7 @@ This module covers the interaction module. It documents 63 public callables decl
 InteractionResult availability(ObjectId initiator) const
 ```
 
-- **Declared at:** [line 114](../../../runtime/interaction.hpp#L114)
+- **Declared at:** [line 118](../../../runtime/interaction.hpp#L118)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -128,7 +128,7 @@ auto result = object.availability(initiator);
 virtual bool can_interact(ObjectId initiator) const
 ```
 
-- **Declared at:** [line 108](../../../runtime/interaction.hpp#L108)
+- **Declared at:** [line 112](../../../runtime/interaction.hpp#L112)
 - **Kind:** `cxx method`; qualifiers: `const, virtual`
 
 **Parameters**
@@ -170,7 +170,7 @@ auto result = object.can_interact(initiator);
 uint64_t class_id() const override
 ```
 
-- **Declared at:** [line 97](../../../runtime/interaction.hpp#L97)
+- **Declared at:** [line 101](../../../runtime/interaction.hpp#L101)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint64_t`. Check the purpose and failure notes before using the value.
@@ -203,7 +203,7 @@ auto result = object.class_id();
 bool complete(InteractionResult result)
 ```
 
-- **Declared at:** [line 144](../../../runtime/interaction.hpp#L144)
+- **Declared at:** [line 148](../../../runtime/interaction.hpp#L148)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -245,7 +245,7 @@ auto result = object.complete(result);
 virtual void focus_gained(ObjectId initiator,uint32_t port)
 ```
 
-- **Declared at:** [line 109](../../../runtime/interaction.hpp#L109)
+- **Declared at:** [line 113](../../../runtime/interaction.hpp#L113)
 - **Kind:** `cxx method`; qualifiers: `virtual`
 
 **Parameters**
@@ -289,7 +289,7 @@ object.focus_gained(initiator, port);
 virtual void focus_lost(ObjectId initiator,uint32_t port)
 ```
 
-- **Declared at:** [line 110](../../../runtime/interaction.hpp#L110)
+- **Declared at:** [line 114](../../../runtime/interaction.hpp#L114)
 - **Kind:** `cxx method`; qualifiers: `virtual`
 
 **Parameters**
@@ -333,7 +333,7 @@ object.focus_lost(initiator, port);
 bool hold_open()
 ```
 
-- **Declared at:** [line 143](../../../runtime/interaction.hpp#L143)
+- **Declared at:** [line 147](../../../runtime/interaction.hpp#L147)
 - **Kind:** `cxx method`
 
 **Returns.** Returns `bool`. Check the purpose and failure notes before using the value.
@@ -366,7 +366,7 @@ auto result = object.hold_open();
 virtual void interaction_finished(ObjectId initiator,uint32_t port,InteractionResult result)
 ```
 
-- **Declared at:** [line 112](../../../runtime/interaction.hpp#L112)
+- **Declared at:** [line 116](../../../runtime/interaction.hpp#L116)
 - **Kind:** `cxx method`; qualifiers: `virtual`
 
 **Parameters**
@@ -412,7 +412,7 @@ object.interaction_finished(initiator, port, result);
 virtual void interaction_started(ObjectId initiator,uint32_t port)
 ```
 
-- **Declared at:** [line 111](../../../runtime/interaction.hpp#L111)
+- **Declared at:** [line 115](../../../runtime/interaction.hpp#L115)
 - **Kind:** `cxx method`; qualifiers: `virtual`
 
 **Parameters**
@@ -456,7 +456,7 @@ object.interaction_started(initiator, port);
 bool is_busy() const
 ```
 
-- **Declared at:** [line 113](../../../runtime/interaction.hpp#L113)
+- **Declared at:** [line 117](../../../runtime/interaction.hpp#L117)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `bool`. Check the purpose and failure notes before using the value.
@@ -489,7 +489,7 @@ auto result = object.is_busy();
 void level_attached() override
 ```
 
-- **Declared at:** [line 99](../../../runtime/interaction.hpp#L99)
+- **Declared at:** [line 103](../../../runtime/interaction.hpp#L103)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -522,7 +522,7 @@ object.level_attached();
 void prune_lifetime()
 ```
 
-- **Declared at:** [line 153](../../../runtime/interaction.hpp#L153)
+- **Declared at:** [line 157](../../../runtime/interaction.hpp#L157)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -555,7 +555,7 @@ object.prune_lifetime();
 InteractionResult request(ObjectId initiator,uint32_t port)
 ```
 
-- **Declared at:** [line 131](../../../runtime/interaction.hpp#L131)
+- **Declared at:** [line 135](../../../runtime/interaction.hpp#L135)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -599,7 +599,7 @@ auto result = object.request(initiator, port);
 void set_enabled(bool value)
 ```
 
-- **Declared at:** [line 152](../../../runtime/interaction.hpp#L152)
+- **Declared at:** [line 156](../../../runtime/interaction.hpp#L156)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -641,7 +641,7 @@ object.set_enabled(value);
 ~InteractableComponent() override
 ```
 
-- **Declared at:** [line 100](../../../runtime/interaction.hpp#L100)
+- **Declared at:** [line 104](../../../runtime/interaction.hpp#L104)
 - **Kind:** `destructor`
 
 **Use it when.** You need the interaction module and the preconditions in the declaration are already satisfied.
@@ -670,7 +670,7 @@ object.set_enabled(value);
 void activation_changed()
 ```
 
-- **Declared at:** [line 88](../../../runtime/interaction.hpp#L88)
+- **Declared at:** [line 92](../../../runtime/interaction.hpp#L92)
 - **Kind:** `function decl`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -741,7 +741,7 @@ auto result = epok::interaction::actor(id);
 inline uint64_t distance_squared(const Fixed* first,const Fixed* second)
 ```
 
-- **Declared at:** [line 47](../../../runtime/interaction.hpp#L47)
+- **Declared at:** [line 51](../../../runtime/interaction.hpp#L51)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -823,7 +823,7 @@ auto result = epok::interaction::domain(value);
 inline void forget_sensor(ObjectId sensor)
 ```
 
-- **Declared at:** [line 274](../../../runtime/interaction.hpp#L274)
+- **Declared at:** [line 280](../../../runtime/interaction.hpp#L280)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -863,7 +863,7 @@ epok::interaction::forget_sensor(sensor);
 Link()=default
 ```
 
-- **Declared at:** [line 69](../../../runtime/interaction.hpp#L69)
+- **Declared at:** [line 73](../../../runtime/interaction.hpp#L73)
 - **Kind:** `constructor`
 
 **Use it when.** You need the interaction module and the preconditions in the declaration are already satisfied.
@@ -892,7 +892,7 @@ epok::interaction::Link value();
 Link(const Link&)
 ```
 
-- **Declared at:** [line 69](../../../runtime/interaction.hpp#L69)
+- **Declared at:** [line 73](../../../runtime/interaction.hpp#L73)
 - **Kind:** `constructor`
 
 **Parameters**
@@ -930,7 +930,7 @@ epok::interaction::Link value(arg1);
 Link& operator=(const Link&)
 ```
 
-- **Declared at:** [line 70](../../../runtime/interaction.hpp#L70)
+- **Declared at:** [line 74](../../../runtime/interaction.hpp#L74)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -972,7 +972,7 @@ auto result = object.operator=(arg1);
 void add(T* item)
 ```
 
-- **Declared at:** [line 74](../../../runtime/interaction.hpp#L74)
+- **Declared at:** [line 78](../../../runtime/interaction.hpp#L78)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -1014,7 +1014,7 @@ object.add(item);
 void remove(T* item)
 ```
 
-- **Declared at:** [line 79](../../../runtime/interaction.hpp#L79)
+- **Declared at:** [line 83](../../../runtime/interaction.hpp#L83)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -1138,7 +1138,7 @@ auto result = epok::interaction::position(value, output);
 inline uint64_t radius_squared(Fixed radius)
 ```
 
-- **Declared at:** [line 57](../../../runtime/interaction.hpp#L57)
+- **Declared at:** [line 61](../../../runtime/interaction.hpp#L61)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1178,7 +1178,7 @@ auto result = epok::interaction::radius_squared(radius);
 inline InteractionResult sensor_binding(ActorComponent& sensor,ObjectId target,ObjectId accepted)
 ```
 
-- **Declared at:** [line 280](../../../runtime/interaction.hpp#L280)
+- **Declared at:** [line 286](../../../runtime/interaction.hpp#L286)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1222,7 +1222,7 @@ auto result = epok::interaction::sensor_binding(sensor, target, accepted);
 inline void sensor_event(ActorComponent& sensor,ObjectId target,ObjectId accepted,ObjectId other,TriggerPhase phase)
 ```
 
-- **Declared at:** [line 303](../../../runtime/interaction.hpp#L303)
+- **Declared at:** [line 309](../../../runtime/interaction.hpp#L309)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1270,7 +1270,7 @@ epok::interaction::sensor_event(sensor, target, accepted, other, phase);
 inline bool source_live(ObjectId id)
 ```
 
-- **Declared at:** [line 60](../../../runtime/interaction.hpp#L60)
+- **Declared at:** [line 64](../../../runtime/interaction.hpp#L64)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1310,7 +1310,7 @@ auto result = epok::interaction::source_live(id);
 uint64_t class_id() const override
 ```
 
-- **Declared at:** [line 406](../../../runtime/interaction.hpp#L406)
+- **Declared at:** [line 412](../../../runtime/interaction.hpp#L412)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint64_t`. Check the purpose and failure notes before using the value.
@@ -1343,7 +1343,7 @@ auto result = object.class_id();
 uint64_t class_id() const override
 ```
 
-- **Declared at:** [line 388](../../../runtime/interaction.hpp#L388)
+- **Declared at:** [line 394](../../../runtime/interaction.hpp#L394)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint64_t`. Check the purpose and failure notes before using the value.
@@ -1376,7 +1376,7 @@ auto result = object.class_id();
 void frame_update(uint32_t elapsed) override
 ```
 
-- **Declared at:** [line 391](../../../runtime/interaction.hpp#L391)
+- **Declared at:** [line 397](../../../runtime/interaction.hpp#L397)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -1418,7 +1418,7 @@ object.frame_update(elapsed);
 InteractionResult binding_status() const
 ```
 
-- **Declared at:** [line 360](../../../runtime/interaction.hpp#L360)
+- **Declared at:** [line 366](../../../runtime/interaction.hpp#L366)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `InteractionResult`. Check the purpose and failure notes before using the value.
@@ -1451,7 +1451,7 @@ auto result = object.binding_status();
 uint64_t class_id() const override
 ```
 
-- **Declared at:** [line 353](../../../runtime/interaction.hpp#L353)
+- **Declared at:** [line 359](../../../runtime/interaction.hpp#L359)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint64_t`. Check the purpose and failure notes before using the value.
@@ -1484,7 +1484,7 @@ auto result = object.class_id();
 void configure()
 ```
 
-- **Declared at:** [line 362](../../../runtime/interaction.hpp#L362)
+- **Declared at:** [line 368](../../../runtime/interaction.hpp#L368)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -1517,7 +1517,7 @@ object.configure();
 void frame_update(uint32_t elapsed) override
 ```
 
-- **Declared at:** [line 370](../../../runtime/interaction.hpp#L370)
+- **Declared at:** [line 376](../../../runtime/interaction.hpp#L376)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -1559,7 +1559,7 @@ object.frame_update(elapsed);
 void level_attached() override
 ```
 
-- **Declared at:** [line 361](../../../runtime/interaction.hpp#L361)
+- **Declared at:** [line 367](../../../runtime/interaction.hpp#L367)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -1592,7 +1592,7 @@ object.level_attached();
 void set_monitoring(bool value)
 ```
 
-- **Declared at:** [line 359](../../../runtime/interaction.hpp#L359)
+- **Declared at:** [line 365](../../../runtime/interaction.hpp#L365)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -1634,7 +1634,7 @@ object.set_monitoring(value);
 void trigger_event(ObjectId other,TriggerPhase phase) override
 ```
 
-- **Declared at:** [line 371](../../../runtime/interaction.hpp#L371)
+- **Declared at:** [line 377](../../../runtime/interaction.hpp#L377)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -1678,7 +1678,7 @@ object.trigger_event(other, phase);
 InteractionResult binding_status() const
 ```
 
-- **Declared at:** [line 329](../../../runtime/interaction.hpp#L329)
+- **Declared at:** [line 335](../../../runtime/interaction.hpp#L335)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `InteractionResult`. Check the purpose and failure notes before using the value.
@@ -1711,7 +1711,7 @@ auto result = object.binding_status();
 uint64_t class_id() const override
 ```
 
-- **Declared at:** [line 321](../../../runtime/interaction.hpp#L321)
+- **Declared at:** [line 327](../../../runtime/interaction.hpp#L327)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint64_t`. Check the purpose and failure notes before using the value.
@@ -1744,7 +1744,7 @@ auto result = object.class_id();
 void configure()
 ```
 
-- **Declared at:** [line 330](../../../runtime/interaction.hpp#L330)
+- **Declared at:** [line 336](../../../runtime/interaction.hpp#L336)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -1777,7 +1777,7 @@ object.configure();
 void frame_update(uint32_t elapsed) override
 ```
 
-- **Declared at:** [line 342](../../../runtime/interaction.hpp#L342)
+- **Declared at:** [line 348](../../../runtime/interaction.hpp#L348)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -1819,7 +1819,7 @@ object.frame_update(elapsed);
 void set_monitoring(bool value)
 ```
 
-- **Declared at:** [line 328](../../../runtime/interaction.hpp#L328)
+- **Declared at:** [line 334](../../../runtime/interaction.hpp#L334)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -1861,7 +1861,7 @@ object.set_monitoring(value);
 void trigger_event(ObjectId other,TriggerPhase phase) override
 ```
 
-- **Declared at:** [line 346](../../../runtime/interaction.hpp#L346)
+- **Declared at:** [line 352](../../../runtime/interaction.hpp#L352)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -1905,7 +1905,7 @@ object.trigger_event(other, phase);
 uint32_t candidate_count() const
 ```
 
-- **Declared at:** [line 218](../../../runtime/interaction.hpp#L218)
+- **Declared at:** [line 224](../../../runtime/interaction.hpp#L224)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -1938,7 +1938,7 @@ auto result = object.candidate_count();
 uint64_t class_id() const override
 ```
 
-- **Declared at:** [line 203](../../../runtime/interaction.hpp#L203)
+- **Declared at:** [line 209](../../../runtime/interaction.hpp#L209)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint64_t`. Check the purpose and failure notes before using the value.
@@ -1971,7 +1971,7 @@ auto result = object.class_id();
 virtual void focus_changed(ObjectId previous,ObjectId current)
 ```
 
-- **Declared at:** [line 213](../../../runtime/interaction.hpp#L213)
+- **Declared at:** [line 219](../../../runtime/interaction.hpp#L219)
 - **Kind:** `cxx method`; qualifiers: `virtual`
 
 **Parameters**
@@ -2015,7 +2015,7 @@ object.focus_changed(previous, current);
 ObjectId focused_target() const
 ```
 
-- **Declared at:** [line 214](../../../runtime/interaction.hpp#L214)
+- **Declared at:** [line 220](../../../runtime/interaction.hpp#L220)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `ObjectId`. Check the purpose and failure notes before using the value.
@@ -2048,7 +2048,7 @@ auto result = object.focused_target();
 void forget_sensor(ObjectId sensor)
 ```
 
-- **Declared at:** [line 232](../../../runtime/interaction.hpp#L232)
+- **Declared at:** [line 238](../../../runtime/interaction.hpp#L238)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -2090,7 +2090,7 @@ object.forget_sensor(sensor);
 void frame_update(uint32_t elapsed) override
 ```
 
-- **Declared at:** [line 259](../../../runtime/interaction.hpp#L259)
+- **Declared at:** [line 265](../../../runtime/interaction.hpp#L265)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -2132,7 +2132,7 @@ object.frame_update(elapsed);
 InteractionResult interact()
 ```
 
-- **Declared at:** [line 251](../../../runtime/interaction.hpp#L251)
+- **Declared at:** [line 257](../../../runtime/interaction.hpp#L257)
 - **Kind:** `cxx method`
 
 **Returns.** Returns `InteractionResult`. Check the purpose and failure notes before using the value.
@@ -2165,7 +2165,7 @@ auto result = object.interact();
 void level_attached() override
 ```
 
-- **Declared at:** [line 205](../../../runtime/interaction.hpp#L205)
+- **Declared at:** [line 211](../../../runtime/interaction.hpp#L211)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -2198,7 +2198,7 @@ object.level_attached();
 uint32_t overflow_count() const
 ```
 
-- **Declared at:** [line 219](../../../runtime/interaction.hpp#L219)
+- **Declared at:** [line 225](../../../runtime/interaction.hpp#L225)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -2231,7 +2231,7 @@ auto result = object.overflow_count();
 void prune_lifetime()
 ```
 
-- **Declared at:** [line 265](../../../runtime/interaction.hpp#L265)
+- **Declared at:** [line 271](../../../runtime/interaction.hpp#L271)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -2264,7 +2264,7 @@ object.prune_lifetime();
 void refresh()
 ```
 
-- **Declared at:** [line 237](../../../runtime/interaction.hpp#L237)
+- **Declared at:** [line 243](../../../runtime/interaction.hpp#L243)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -2297,7 +2297,7 @@ object.refresh();
 bool register_candidate(ObjectId value,ObjectId sensor)
 ```
 
-- **Declared at:** [line 220](../../../runtime/interaction.hpp#L220)
+- **Declared at:** [line 226](../../../runtime/interaction.hpp#L226)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -2341,7 +2341,7 @@ auto result = object.register_candidate(value, sensor);
 bool unregister_candidate(ObjectId value,ObjectId sensor)
 ```
 
-- **Declared at:** [line 229](../../../runtime/interaction.hpp#L229)
+- **Declared at:** [line 235](../../../runtime/interaction.hpp#L235)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -2385,7 +2385,7 @@ auto result = object.unregister_candidate(value, sensor);
 ~InteractorComponent() override
 ```
 
-- **Declared at:** [line 206](../../../runtime/interaction.hpp#L206)
+- **Declared at:** [line 212](../../../runtime/interaction.hpp#L212)
 - **Kind:** `destructor`
 
 **Use it when.** You need the interaction module and the preconditions in the declaration are already satisfied.
@@ -2414,7 +2414,7 @@ auto result = object.unregister_candidate(value, sensor);
 uint64_t class_id() const override
 ```
 
-- **Declared at:** [line 382](../../../runtime/interaction.hpp#L382)
+- **Declared at:** [line 388](../../../runtime/interaction.hpp#L388)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint64_t`. Check the purpose and failure notes before using the value.
@@ -2447,7 +2447,7 @@ auto result = object.class_id();
 uint64_t class_id() const override
 ```
 
-- **Declared at:** [line 376](../../../runtime/interaction.hpp#L376)
+- **Declared at:** [line 382](../../../runtime/interaction.hpp#L382)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint64_t`. Check the purpose and failure notes before using the value.

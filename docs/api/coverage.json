@@ -1,10 +1,10 @@
 {
-  "nugget_revision": "c702235f366fb1cd8c18e0a5a5392e0acae8a079",
+  "nugget_revision": "4a01183295182b8e7702c908e1efaaa8f4538ffd",
   "epok": {
     "headers": 149,
-    "types": 717,
-    "callables": 2734,
-    "properties": 3955
+    "types": 719,
+    "callables": 2737,
+    "properties": 3963
   },
   "psyqo": {
     "headers": 53,
@@ -40,7 +40,7 @@
       "callables": 8,
       "types": 2,
       "properties": 3,
-      "source_sha256": "4162fe58d0e1cec6a5e609c2dcd70e6388a416ecf490ccf63dc4b001d0649328",
+      "source_sha256": "e8cab9412e90701877e24e360dc952d1a0379a0ca5a0de99d1040dcd2b379d27",
       "diagnostics": []
     },
     {
@@ -250,7 +250,7 @@
       "callables": 11,
       "types": 4,
       "properties": 6,
-      "source_sha256": "fe52de5621d5236cd2c2e3d68c68d68edf539a7f81680e64583593a0939d3d3c",
+      "source_sha256": "0617feb727815dfc22c8483c304bd52a6d19dce1a9b056954c242687910950cc",
       "diagnostics": []
     },
     {
@@ -300,7 +300,7 @@
       "callables": 24,
       "types": 24,
       "properties": 116,
-      "source_sha256": "62d357f484b5953d2e44b0c75dac022cc272466cc13f90c224bb30ede2e0789e",
+      "source_sha256": "b3a88487450057d3561f76c00659d0caaa260745809be92d5b691bd3d87b1cb7",
       "diagnostics": []
     },
     {
@@ -310,7 +310,7 @@
       "callables": 44,
       "types": 10,
       "properties": 64,
-      "source_sha256": "45e51a051eaf73f1a7e9e4f46028143c0317058a4efc354f702e1774b31844b2",
+      "source_sha256": "4ae327eb7ce08095ecb62d797211da02f056fcfd4277ba6861e46f08dcd68901",
       "diagnostics": []
     },
     {
@@ -467,10 +467,10 @@
       "family": "epok",
       "header": "gameplay_api.hpp",
       "slug": "gameplay-api",
-      "callables": 163,
-      "types": 42,
-      "properties": 150,
-      "source_sha256": "b05e40fea4a546f54e04885c7b9052331501f6c44ac5c1a73931624b764ac13f",
+      "callables": 164,
+      "types": 44,
+      "properties": 157,
+      "source_sha256": "c7624763266c91d25d03ceebcdeca1064dcde1d6ca91658766608902453e53c5",
       "diagnostics": []
     },
     {
@@ -480,7 +480,7 @@
       "callables": 47,
       "types": 5,
       "properties": 30,
-      "source_sha256": "15281db1d4c3303796d722e6994e055c43f065fa939e7c5076c06cbdedb3230b",
+      "source_sha256": "01e0ce0a2b4b522cb31f21a008d0c3059785a189713275a7f78163152707e674",
       "diagnostics": []
     },
     {
@@ -500,7 +500,7 @@
       "callables": 5,
       "types": 4,
       "properties": 10,
-      "source_sha256": "d3e7cac0434a79f574b8ea0ac2af34005f8e50514b000e3a135b259017ae7705",
+      "source_sha256": "b1b93f667f656c7474bf4f86a0391a6cbce130b580212ac7f9d24647745e31f4",
       "diagnostics": []
     },
     {
@@ -510,7 +510,7 @@
       "callables": 16,
       "types": 2,
       "properties": 0,
-      "source_sha256": "b1ddf82c3e2be537a547d5d198e2be955280d1e9760ec540b11ee3dedeca38a9",
+      "source_sha256": "29e740dd497e864c71a9d8813b645201c0f6d893c411f6256f0e4bbc643ea763",
       "diagnostics": []
     },
     {
@@ -520,7 +520,7 @@
       "callables": 34,
       "types": 14,
       "properties": 41,
-      "source_sha256": "469e5737d76bf66b1f4ccd53605e90c0e5439e9a1bc972b7bc82ba5487e18fee",
+      "source_sha256": "586bef4900826219b1de416d71af888c2ae000f1bb71a14fd1eb86693816adc4",
       "diagnostics": []
     },
     {
@@ -600,7 +600,7 @@
       "callables": 63,
       "types": 11,
       "properties": 52,
-      "source_sha256": "7f2bd1aa60cf3a4fe7435aead13364f7cba3a0230e4eda58424c5b6de0726f9c",
+      "source_sha256": "b8f616f6f8cc1cf9aa61fa41a61622c4451cf13400c604247533532b16f1856a",
       "diagnostics": []
     },
     {
@@ -640,7 +640,7 @@
       "callables": 0,
       "types": 0,
       "properties": 0,
-      "source_sha256": "d9853197b77bd050ac53ab9db72e3d16a1a72cfecbaddd91614f83925fd4f5ef",
+      "source_sha256": "a90905d693b405d3d0fe2ef0631a8055afcb13d96d6ecb0fe38a15082e7029b2",
       "diagnostics": []
     },
     {
@@ -757,10 +757,10 @@
       "family": "epok",
       "header": "object_model.hpp",
       "slug": "object-model",
-      "callables": 377,
+      "callables": 378,
       "types": 56,
       "properties": 175,
-      "source_sha256": "9afa074f412fd322f49c6725b3aa7a256adace05c8ab03e0c6fc561ef5c649bc",
+      "source_sha256": "510446465a0aeb0c10019779053cc5be11ee718c9620910cac2da90ee0bc09c7",
       "diagnostics": []
     },
     {
@@ -937,10 +937,10 @@
       "family": "epok",
       "header": "projectile3d.hpp",
       "slug": "projectile3d",
-      "callables": 16,
+      "callables": 17,
       "types": 13,
       "properties": 72,
-      "source_sha256": "7ab0329c3449344e30ff9a10ced08e7a9a0952df44d14bf17596f738382742e3",
+      "source_sha256": "02719907af4d6644312e54b199a1ab62cee1c70f4cf19a6ea99942c86db4633c",
       "diagnostics": []
     },
     {
@@ -1269,8 +1269,8 @@
       "slug": "time",
       "callables": 8,
       "types": 1,
-      "properties": 7,
-      "source_sha256": "9d30bb2bd50e985f12365db61ebaddadfeeec211ce5f851dabb71ad9afebefe4",
+      "properties": 8,
+      "source_sha256": "d35a3a41f799cd7f49099be587d87879635b88be8f27b33e0910acc4813ba18a",
       "diagnostics": []
     },
     {
@@ -1500,7 +1500,7 @@
       "callables": 56,
       "types": 14,
       "properties": 53,
-      "source_sha256": "7781391e8fb8dad1f39a40f5b7a1a3e6a47e11db06a5e7228214620954ab4e27",
+      "source_sha256": "22438bc50ffe22102f4a8573e9d7c3274a5dab6bddba894f2981102b4d79a1ea",
       "diagnostics": []
     },
     {

@@ -1417,7 +1417,10 @@ fn mesh_edit_overlay(
     const BOTH: [f32; 3] = [1., 0.9, 0.55];
     let mut fill = Vec::new();
     let mut lines = Vec::new();
-    let Some(index) = state.target.filter(|_| state.open && !state.editing_spline()) else {
+    let Some(index) = state
+        .target
+        .filter(|_| state.open && !state.editing_spline())
+    else {
         return (fill, lines);
     };
     let Some(doc) = scene
@@ -4157,13 +4160,19 @@ mod edit_overlay_tests {
         let mut state = State::default();
         state.selected.insert(first);
         state.target = Some(0);
-        assert_eq!(super::mesh_edit_overlay(&scene, &state, &view), (vec![], vec![]));
+        assert_eq!(
+            super::mesh_edit_overlay(&scene, &state, &view),
+            (vec![], vec![])
+        );
         state.open = true;
         let (fill, lines) = super::mesh_edit_overlay(&scene, &state, &view);
         assert_eq!(fill.len(), 6 * VERTEX, "one selected quad: two triangles");
         assert_eq!(lines.len(), 4 * 2 * VERTEX, "and its four outline edges");
         state.hover = Some(Hit::Face(second));
-        assert_eq!(super::mesh_edit_overlay(&scene, &state, &view).0.len(), 12 * VERTEX);
+        assert_eq!(
+            super::mesh_edit_overlay(&scene, &state, &view).0.len(),
+            12 * VERTEX
+        );
         state.hover = Some(Hit::Face(first));
         assert_eq!(
             super::mesh_edit_overlay(&scene, &state, &view).0.len(),
@@ -4172,7 +4181,11 @@ mod edit_overlay_tests {
         );
         state.hover = Some(Hit::Vertex(0));
         let (_, lines) = super::mesh_edit_overlay(&scene, &state, &view);
-        assert_eq!(lines.len(), (4 + 3 * 3) * 2 * VERTEX, "outline plus a thick cross");
+        assert_eq!(
+            lines.len(),
+            (4 + 3 * 3) * 2 * VERTEX,
+            "outline plus a thick cross"
+        );
     }
 
     #[test]

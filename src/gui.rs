@@ -843,9 +843,7 @@ fn toolbar_search(ui: &imgui::Ui, width: f32) -> bool {
         draw.add_text([key_x + 5., y], gray(150), shortcut);
     }
     if ui.is_item_hovered_with_flags(imgui::ItemHoveredFlags::DELAY_SHORT) {
-        ui.tooltip_text(
-            "Search scripts, Blueprints, scenes, assets, actors and settings (Ctrl+P)",
-        );
+        ui.tooltip_text("Search scripts, Blueprints, scenes, assets, actors and settings (Ctrl+P)");
     }
     pressed
 }
@@ -855,7 +853,11 @@ fn toolbar_separator(ui: &imgui::Ui) {
     let p = ui.cursor_screen_pos();
     let x = p[0] + TOOLBAR_SEPARATOR * 0.5;
     ui.get_window_draw_list()
-        .add_line([x, p[1] + 5.], [x, p[1] + TOOLBAR_BUTTON_HEIGHT - 5.], gray(62))
+        .add_line(
+            [x, p[1] + 5.],
+            [x, p[1] + TOOLBAR_BUTTON_HEIGHT - 5.],
+            gray(62),
+        )
         .build();
     ui.dummy([TOOLBAR_SEPARATOR, TOOLBAR_BUTTON_HEIGHT]);
     ui.same_line_with_spacing(0., 0.);
@@ -4555,14 +4557,23 @@ mod interaction_tests {
         pick(&mut context, &mut editor, Some(visual));
         assert_eq!(editor.selected_actor, Some(visual));
         assert_eq!(editor.selected, editor.scene.actor_index(visual));
-        assert!(highlighted(visual).is_some(), "the picked child is highlighted");
+        assert!(
+            highlighted(visual).is_some(),
+            "the picked child is highlighted"
+        );
         assert!(highlighted(player).is_none(), "the previous row is not");
         // A row far below the fold is scrolled into the 600 px panel.
         let before = script_control(&format!("Hierarchy actor {last}")).unwrap();
-        assert!(before[1] > 610., "the last row starts off screen: {before:?}");
+        assert!(
+            before[1] > 610.,
+            "the last row starts off screen: {before:?}"
+        );
         pick(&mut context, &mut editor, Some(last));
         let row = highlighted(last).expect("the picked root is highlighted");
-        assert!((10. ..610.).contains(&row[1]), "scrolled into view: {row:?}");
+        assert!(
+            (10. ..610.).contains(&row[1]),
+            "scrolled into view: {row:?}"
+        );
         // Empty space clears the selection and the highlight.
         pick(&mut context, &mut editor, None);
         assert!(editor.selected.is_none() && editor.selected_actor.is_none());

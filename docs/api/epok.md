@@ -2,7 +2,7 @@
 
 Epok's gameplay-facing and engine-runtime callables. Start here for entities, input, collision, audio, scenes, timelines, effects and resource budgets.
 
-**Coverage:** 149 headers · 2734 public callables.
+**Coverage:** 149 headers · 2737 public callables.
 
 ## Modules
 
@@ -49,7 +49,7 @@ Epok's gameplay-facing and engine-runtime callables. Start here for entities, in
 | [Fragment Slot](epok/fragment-slot.md) | `fragment_slot.hpp` | 5 | Epok runtime API |
 | [Frame Clear](epok/frame-clear.md) | `frame_clear.hpp` | 2 | Epok runtime API |
 | [Frustum](epok/frustum.md) | `frustum.hpp` | 14 | Epok runtime API |
-| [Gameplay Api](epok/gameplay-api.md) | `gameplay_api.hpp` | 163 | Epok runtime API |
+| [Gameplay Api](epok/gameplay-api.md) | `gameplay_api.hpp` | 164 | Epok runtime API |
 | [Gameplay Control](epok/gameplay-control.md) | `gameplay_control.hpp` | 47 | Epok runtime API |
 | [Gte Geometry](epok/gte-geometry.md) | `gte_geometry.hpp` | 27 | Epok runtime API |
 | [Health](epok/health.md) | `health.hpp` | 5 | Epok runtime API |
@@ -77,7 +77,7 @@ Epok's gameplay-facing and engine-runtime callables. Start here for entities, in
 | [Native Music Service](epok/native-music-service.md) | `native_music_service.hpp` | 1 | Epok runtime API |
 | [Navigation](epok/navigation.md) | `navigation.hpp` | 17 | Epok runtime API |
 | [Navigation Components](epok/navigation-components.md) | `navigation_components.hpp` | 21 | Epok runtime API |
-| [Object Model](epok/object-model.md) | `object_model.hpp` | 377 | Epok runtime API |
+| [Object Model](epok/object-model.md) | `object_model.hpp` | 378 | Epok runtime API |
 | [Object Storage](epok/object-storage.md) | `object_storage.hpp` | 9 | Epok runtime API |
 | [Ordered Draw](epok/ordered-draw.md) | `ordered_draw.hpp` | 7 | Epok runtime API |
 | [Ordered Draw Types](epok/ordered-draw-types.md) | `ordered_draw_types.hpp` | 3 | Epok runtime API |
@@ -94,7 +94,7 @@ Epok's gameplay-facing and engine-runtime callables. Start here for entities, in
 | [Pocketstation Async](epok/pocketstation-async.md) | `pocketstation_async.hpp` | 13 | Epok runtime API |
 | [Pocketstation Service](epok/pocketstation-service.md) | `pocketstation_service.hpp` | 0 | Epok runtime API |
 | [Polygon](epok/polygon.md) | `polygon.hpp` | 21 | Epok runtime API |
-| [Projectile3D](epok/projectile3d.md) | `projectile3d.hpp` | 16 | Epok runtime API |
+| [Projectile3D](epok/projectile3d.md) | `projectile3d.hpp` | 17 | Epok runtime API |
 | [Rail Camera Aim](epok/rail-camera-aim.md) | `rail_camera_aim.hpp` | 2 | Epok runtime API |
 | [Rail Navigation](epok/rail-navigation.md) | `rail_navigation.hpp` | 6 | Epok runtime API |
 | [Rail Navigation Types](epok/rail-navigation-types.md) | `rail_navigation_types.hpp` | 1 | Epok runtime API |

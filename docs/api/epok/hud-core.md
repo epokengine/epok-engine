@@ -253,7 +253,7 @@ auto result = object.clipped_rectangle<Rectangle>(r, width, height, result);
 Compiler(Sink& sink,int width,int height,Budget budget):sin
 ```
 
-- **Declared at:** [line 693](../../../runtime/hud_core.hpp#L693)
+- **Declared at:** [line 695](../../../runtime/hud_core.hpp#L695)
 - **Kind:** `constructor`
 
 **Parameters**
@@ -297,7 +297,7 @@ epok::hud_core::Compiler value(sink, width, height, budget);
 void draw(ActorData* entities,size_t count,int* first,int* next,Fixed (*sizes)[2],Rect* boxes,Affine2* affines,bool measure_intrinsics=false)
 ```
 
-- **Declared at:** [line 707](../../../runtime/hud_core.hpp#L707)
+- **Declared at:** [line 709](../../../runtime/hud_core.hpp#L709)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -353,7 +353,7 @@ object.draw(entities, count, first, next, sizes, boxes, affines, measure_intrins
 void layout(ActorData* entities,size_t count,int* first,int* next,Fixed (*sizes)[2],Rect* boxes,Affine2* affines,bool measure_intrinsics=true)
 ```
 
-- **Declared at:** [line 696](../../../runtime/hud_core.hpp#L696)
+- **Declared at:** [line 698](../../../runtime/hud_core.hpp#L698)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -629,7 +629,7 @@ object.build(rect, image, width, height);
 void applied(unsigned parity,const Patch& patch,uint32_t full_key)
 ```
 
-- **Declared at:** [line 255](../../../runtime/hud_core.hpp#L255)
+- **Declared at:** [line 257](../../../runtime/hud_core.hpp#L257)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -675,7 +675,7 @@ object.applied(parity, patch, full_key);
 void begin(unsigned parity)
 ```
 
-- **Declared at:** [line 213](../../../runtime/hud_core.hpp#L213)
+- **Declared at:** [line 215](../../../runtime/hud_core.hpp#L215)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -717,7 +717,7 @@ object.begin(parity);
 void capture(unsigned parity,size_t owner,const ActorData* entities,size_t count,Rect rect,const Affine2& transform, uint32_t first,uintptr_t textures,uintptr_t fonts)
 ```
 
-- **Declared at:** [line 214](../../../runtime/hud_core.hpp#L214)
+- **Declared at:** [line 216](../../../runtime/hud_core.hpp#L216)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -775,7 +775,7 @@ object.capture(parity, owner, entities, count, rect, transform, first, textures,
 void end(unsigned parity,size_t owner,uint32_t used)
 ```
 
-- **Declared at:** [line 222](../../../runtime/hud_core.hpp#L222)
+- **Declared at:** [line 224](../../../runtime/hud_core.hpp#L224)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -821,7 +821,7 @@ object.end(parity, owner, used);
 void invalidate()
 ```
 
-- **Declared at:** [line 212](../../../runtime/hud_core.hpp#L212)
+- **Declared at:** [line 214](../../../runtime/hud_core.hpp#L214)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -854,7 +854,7 @@ object.invalidate();
 bool prepare(unsigned parity,const ActorData* entities,size_t count,const uint32_t* keys,uintptr_t textures,uintptr_t fonts, int width,int height,Patch (&patches)[Capacity],unsigned& patch_count)const
 ```
 
-- **Declared at:** [line 235](../../../runtime/hud_core.hpp#L235)
+- **Declared at:** [line 237](../../../runtime/hud_core.hpp#L237)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -914,7 +914,7 @@ auto result = object.prepare(parity, entities, count, keys, textures, fonts, wid
 void seal(unsigned parity,const ActorData* entities,size_t count,const uint32_t* keys,uintptr_t textures,uintptr_t fonts)
 ```
 
-- **Declared at:** [line 225](../../../runtime/hud_core.hpp#L225)
+- **Declared at:** [line 227](../../../runtime/hud_core.hpp#L227)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -1255,7 +1255,7 @@ auto result = epok::hud_core::pixel(v);
 
 **Purpose.** Packet keys are shared with host validation.
 
-**Details.** Nodes without Canvas/Rect do not participate in HUD layout or emission.
+**Details.** Nodes without Canvas/Rect do not participate in HUD layout or emission. This runs for every field of every node, every frame. It only has to notice a change, and a rotate and xor always does when one input differs.
 
 **Exact declaration**
 
@@ -1263,7 +1263,7 @@ auto result = epok::hud_core::pixel(v);
 inline uint32_t render_key_mix(uint32_t h,uint32_t value)
 ```
 
-- **Declared at:** [line 145](../../../runtime/hud_core.hpp#L145)
+- **Declared at:** [line 147](../../../runtime/hud_core.hpp#L147)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1275,7 +1275,7 @@ inline uint32_t render_key_mix(uint32_t h,uint32_t value)
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
 
-**Use it when.** Nodes without Canvas/Rect do not participate in HUD layout or emission.
+**Use it when.** Nodes without Canvas/Rect do not participate in HUD layout or emission. This runs for every field of every node, every frame. It only has to notice a change, and a rotate and xor always does when one input differs.
 
 **Usage pattern**
 
@@ -1305,7 +1305,7 @@ auto result = epok::hud_core::render_key_mix(h, value);
 inline uint32_t render_node_key(const ActorData& e,uintptr_t textures,uintptr_t fonts,bool ignore_image_appearance=false)
 ```
 
-- **Declared at:** [line 146](../../../runtime/hud_core.hpp#L146)
+- **Declared at:** [line 148](../../../runtime/hud_core.hpp#L148)
 - **Kind:** `function decl`
 
 **Parameters**

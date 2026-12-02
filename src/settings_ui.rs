@@ -85,7 +85,10 @@ pub(crate) const PREFERENCE_PAGES: &[(&str, &str)] = &[
         "Play",
         "game integer scale filter emulator serial NOTPSXSerial nops COM fast controller rumble vibration",
     ),
-    ("Integrations / MCP", "server integrations mcp connection port key"),
+    (
+        "Integrations / MCP",
+        "server integrations mcp connection port key",
+    ),
     (
         "Dependencies",
         "tools paths install repair make MIPS Nugget PCSX psxavenc mkpsxiso libclang",

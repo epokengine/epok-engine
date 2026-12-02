@@ -2,13 +2,13 @@
 
 This reference is generated from the exact C++ headers shipped with Epok. It is the symbol-by-symbol companion to the workflow guides: use those guides to learn a system, then use this section while writing code.
 
-The [web API explorer](https://epokengine.github.io/docs/api/) presents the same snapshot like a scripting reference: browse 877 classes, structs, enums and aliases, 3679 callable overloads and 4494 public fields, constants and enum values. Every item has its own permanent page and usage snippet. The Markdown modules below remain the compact, header-oriented version for offline reading and repository reviews.
+The [web API explorer](https://epokengine.github.io/docs/api/) presents the same snapshot like a scripting reference: browse 879 classes, structs, enums and aliases, 3682 callable overloads and 4502 public fields, constants and enum values. Every item has its own permanent page and usage snippet. The Markdown modules below remain the compact, header-oriented version for offline reading and repository reviews.
 
 ## Choose the right layer
 
 | Layer | Start here | Public callables | Best for |
 | --- | --- | ---: | --- |
-| Epok runtime | [Browse Epok modules](epok.md) | 2734 | Normal game code, engine components and bounded runtime services |
+| Epok runtime | [Browse Epok modules](epok.md) | 2737 | Normal game code, engine components and bounded runtime services |
 | PsyQo | [Browse PsyQo modules](psyqo.md) | 945 | Lower-level GPU, GTE, SPU, CD-ROM, pad, task and kernel control |
 
 Prefer Epok when both layers solve the same problem. It preserves the editor/runtime contract and its resource accounting. Reach for PsyQo when you need hardware control Epok does not expose. That extra freedom is useful, but it also makes synchronization, packet lifetime and memory budgets your responsibility.
@@ -16,7 +16,7 @@ Prefer Epok when both layers solve the same problem. It preserves the editor/run
 ## Version contract
 
 - Epok declarations come from the runtime headers in this documentation snapshot.
-- PsyQo declarations come from the pinned Nugget revision `c702235f366fb1cd8c18e0a5a5392e0acae8a079`.
+- PsyQo declarations come from the pinned Nugget revision `4a01183295182b8e7702c908e1efaaa8f4538ffd`.
 - EASTL, the C standard library, OpenBIOS internals and third-party implementation helpers are outside this API reference.
 - “Public callable” means a free function, constructor, destructor, conversion, function template or public method declared in the documented namespaces. Private/protected members and compiler-generated lambda call operators are excluded.
 
