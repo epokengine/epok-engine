@@ -2,7 +2,7 @@
 
 > **Header:** `"projectile3d.hpp"` · **Tier:** Epok runtime API · **Source:** [open header](../../../runtime/projectile3d.hpp)
 
-This module covers the projectile3d module. It documents 16 public callables declared directly in this header.
+This module covers the projectile3d module. It documents 17 public callables declared directly in this header.
 
 ## Declared types
 
@@ -13,6 +13,7 @@ This module covers the projectile3d module. It documents 16 public callables dec
 - [`epok::ProjectileLibrary::filter`](#epok-projectilelibrary-filter-1) — Performs `filter` as part of the projectile3d module.
 - [`epok::ProjectileLibrary::spawn`](#epok-projectilelibrary-spawn-1) — Performs `spawn` as part of the projectile3d module.
 - [`epok::ProjectilePool3DComponent::active_count`](#epok-projectilepool3dcomponent-active-count-1) — Performs `active count` as part of the projectile3d module.
+- [`epok::ProjectilePool3DComponent::active_in`](#epok-projectilepool3dcomponent-active-in-1) — Native callers can skip a range that has nothing to advance.
 - [`epok::ProjectilePool3DComponent::begin_play`](#epok-projectilepool3dcomponent-begin-play-1) — Begins play as part of the projectile3d module.
 - [`epok::ProjectilePool3DComponent::bind`](#epok-projectilepool3dcomponent-bind-1) — Performs `bind` as part of the projectile3d module.
 - [`epok::ProjectilePool3DComponent::binding`](#epok-projectilepool3dcomponent-binding-1) — Performs `binding` as part of the projectile3d module.
@@ -39,7 +40,7 @@ This module covers the projectile3d module. It documents 16 public callables dec
 static ProjectileTraceFilter filter(uint32_t mask,ObjectId ignore,bool triggers)
 ```
 
-- **Declared at:** [line 263](../../../runtime/projectile3d.hpp#L263)
+- **Declared at:** [line 267](../../../runtime/projectile3d.hpp#L267)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -83,7 +84,7 @@ auto result = epok::ProjectileLibrary::filter(mask, ignore, triggers);
 static ProjectileSpawn3D spawn(GameplayVector3 origin,GameplayVector3 velocity,Fixed lifetime,uint32_t tag)
 ```
 
-- **Declared at:** [line 262](../../../runtime/projectile3d.hpp#L262)
+- **Declared at:** [line 266](../../../runtime/projectile3d.hpp#L266)
 - **Kind:** `cxx method`; qualifiers: `static`
 
 **Parameters**
@@ -129,7 +130,7 @@ auto result = epok::ProjectileLibrary::spawn(origin, velocity, lifetime, tag);
 uint32_t active_count()const
 ```
 
-- **Declared at:** [line 157](../../../runtime/projectile3d.hpp#L157)
+- **Declared at:** [line 159](../../../runtime/projectile3d.hpp#L159)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -150,6 +151,50 @@ auto result = object.active_count();
 
 **Trade-offs and warnings.** Call it only in the lifecycle phase described by the module. Validate indices, capacities and object state before use.
 
+<a id="epok-projectilepool3dcomponent-active-in-1"></a>
+
+## `epok::ProjectilePool3DComponent::active_in`
+
+**Purpose.** Native callers can skip a range that has nothing to advance.
+
+**Exact declaration**
+
+```cpp
+bool active_in(uint32_t first,uint32_t count)const
+```
+
+- **Declared at:** [line 161](../../../runtime/projectile3d.hpp#L161)
+- **Kind:** `cxx method`; qualifiers: `const`
+
+**Parameters**
+
+| Name | Type | Role | Meaning |
+| --- | --- | --- | --- |
+| `first` | `uint32_t` | Input | Value supplied for `first`. See the exact type and module contract. |
+| `count` | `uint32_t` | Input | Value supplied for `count`. See the exact type and module contract. |
+
+**Returns.** Returns `bool`. Check the purpose and failure notes before using the value.
+
+**Use it when.** You need the projectile3d module and the preconditions in the declaration are already satisfied.
+
+**Usage pattern**
+
+```cpp
+#include "projectile3d.hpp"
+
+// Assume these named values have been initialized with valid data:
+// uint32_t first
+// uint32_t count
+
+epok::ProjectilePool3DComponent& object = /* obtain a valid instance */;
+
+auto result = object.active_in(first, count);
+```
+
+**Why choose it.** The method is `const`, so it does not mutate the object through this API surface. The boolean result makes success, availability or state explicit without exceptions.
+
+**Trade-offs and warnings.** Check the return value; `false` is part of normal control flow for many PSX resource operations.
+
 <a id="epok-projectilepool3dcomponent-begin-play-1"></a>
 
 ## `epok::ProjectilePool3DComponent::begin_play`
@@ -162,7 +207,7 @@ auto result = object.active_count();
 void begin_play()override
 ```
 
-- **Declared at:** [line 257](../../../runtime/projectile3d.hpp#L257)
+- **Declared at:** [line 261](../../../runtime/projectile3d.hpp#L261)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -195,7 +240,7 @@ object.begin_play();
 ProjectileResult bind(uint32_t index,ObjectId value)
 ```
 
-- **Declared at:** [line 158](../../../runtime/projectile3d.hpp#L158)
+- **Declared at:** [line 162](../../../runtime/projectile3d.hpp#L162)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -239,7 +284,7 @@ auto result = object.bind(index, value);
 ObjectId binding(uint32_t slot)const
 ```
 
-- **Declared at:** [line 156](../../../runtime/projectile3d.hpp#L156)
+- **Declared at:** [line 158](../../../runtime/projectile3d.hpp#L158)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -281,7 +326,7 @@ auto result = object.binding(slot);
 uint64_t class_id()const override
 ```
 
-- **Declared at:** [line 144](../../../runtime/projectile3d.hpp#L144)
+- **Declared at:** [line 146](../../../runtime/projectile3d.hpp#L146)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint64_t`. Check the purpose and failure notes before using the value.
@@ -314,7 +359,7 @@ auto result = object.class_id();
 void end_play(EndPlayReason)override
 ```
 
-- **Declared at:** [line 259](../../../runtime/projectile3d.hpp#L259)
+- **Declared at:** [line 263](../../../runtime/projectile3d.hpp#L263)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -356,7 +401,7 @@ object.end_play(arg1);
 ProjectileLaunchResult launch(uint32_t first,uint32_t count,ProjectileSpawn3D spawn)
 ```
 
-- **Declared at:** [line 169](../../../runtime/projectile3d.hpp#L169)
+- **Declared at:** [line 173](../../../runtime/projectile3d.hpp#L173)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -402,7 +447,7 @@ auto result = object.launch(first, count, spawn);
 void on_disable()override
 ```
 
-- **Declared at:** [line 258](../../../runtime/projectile3d.hpp#L258)
+- **Declared at:** [line 262](../../../runtime/projectile3d.hpp#L262)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -435,7 +480,7 @@ object.on_disable();
 void reset()
 ```
 
-- **Declared at:** [line 251](../../../runtime/projectile3d.hpp#L251)
+- **Declared at:** [line 255](../../../runtime/projectile3d.hpp#L255)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -468,7 +513,7 @@ object.reset();
 ProjectileStep result(ProjectileBatch batch,uint32_t index)const
 ```
 
-- **Declared at:** [line 239](../../../runtime/projectile3d.hpp#L239)
+- **Declared at:** [line 243](../../../runtime/projectile3d.hpp#L243)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -512,7 +557,7 @@ auto result = object.result(batch, index);
 ProjectileSnapshot snapshot(ProjectileHandle value)const
 ```
 
-- **Declared at:** [line 252](../../../runtime/projectile3d.hpp#L252)
+- **Declared at:** [line 256](../../../runtime/projectile3d.hpp#L256)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -554,7 +599,7 @@ auto result = object.snapshot(value);
 ProjectileBatch step(uint32_t first,uint32_t count,Fixed dt,ProjectileTraceFilter filter)
 ```
 
-- **Declared at:** [line 229](../../../runtime/projectile3d.hpp#L229)
+- **Declared at:** [line 233](../../../runtime/projectile3d.hpp#L233)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -604,7 +649,7 @@ auto result = object.step(first, count, dt, filter);
 ProjectileStep4 step_shared(uint32_t first,uint32_t count,Fixed dt,ProjectileTraceFilter filter,const SpatialQueryBatch& queries)
 ```
 
-- **Declared at:** [line 190](../../../runtime/projectile3d.hpp#L190)
+- **Declared at:** [line 194](../../../runtime/projectile3d.hpp#L194)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -654,7 +699,7 @@ auto result = object.step_shared(first, count, dt, filter, queries);
 ProjectileResult stop(ProjectileHandle value)
 ```
 
-- **Declared at:** [line 245](../../../runtime/projectile3d.hpp#L245)
+- **Declared at:** [line 249](../../../runtime/projectile3d.hpp#L249)
 - **Kind:** `cxx method`
 
 **Parameters**

@@ -747,6 +747,216 @@ pub(crate) fn icon(ui: &imgui::Ui, glyph: &str, id: &str, tip: &str, active: boo
     }
     result
 }
+// Toolbar glyphs (Font Awesome; listed in platform::EDITOR_FA_GLYPHS).
+const HAMMER: &str = "\u{f6e3}";
+const DISC: &str = "\u{f51f}";
+const COLUMNS: &str = "\u{f0db}";
+const CHEVRON: &str = "\u{f078}";
+const MAGNIFIER: &str = "\u{f002}";
+const TOOLBAR_BUTTON_HEIGHT: f32 = 28.;
+const TOOLBAR_GAP: f32 = 6.;
+const TOOLBAR_SEPARATOR: f32 = 17.;
+
+fn toolbar_button_width(ui: &imgui::Ui, glyph: &str, label: &str, dropdown: bool) -> f32 {
+    let mut width = 12. + ui.calc_text_size(glyph)[0] + 7. + ui.calc_text_size(label)[0] + 12.;
+    if dropdown {
+        width += ui.calc_text_size(CHEVRON)[0] + 8.;
+    }
+    width
+}
+
+/// A labelled toolbar action: tinted icon, text, optional dropdown chevron, and
+/// the same rounded frame, hover and pressed states for every button.
+fn toolbar_button(
+    ui: &imgui::Ui,
+    id: &str,
+    glyph: &str,
+    tint: [f32; 4],
+    label: &str,
+    dropdown: bool,
+    tip: &str,
+) -> bool {
+    let width = toolbar_button_width(ui, glyph, label, dropdown);
+    let p = ui.cursor_screen_pos();
+    let pressed = ui.invisible_button(id, [width, TOOLBAR_BUTTON_HEIGHT]);
+    #[cfg(test)]
+    record_script_control(ui, label);
+    let (hovered, held) = (ui.is_item_hovered(), ui.is_item_active());
+    let (fill, border) = if held {
+        (gray(34), [0.2, 0.52, 0.85, 1.])
+    } else if hovered {
+        (gray(60), gray(88))
+    } else {
+        (gray(43), gray(58))
+    };
+    let draw = ui.get_window_draw_list();
+    let b = [p[0] + width, p[1] + TOOLBAR_BUTTON_HEIGHT];
+    draw.add_rect(p, b, fill).filled(true).rounding(4.).build();
+    draw.add_rect(p, b, border).rounding(4.).build();
+    let y = p[1] + (TOOLBAR_BUTTON_HEIGHT - ui.text_line_height()) * 0.5;
+    let mut x = p[0] + 12.;
+    draw.add_text([x, y], tint, glyph);
+    x += ui.calc_text_size(glyph)[0] + 7.;
+    draw.add_text([x, y], gray(if hovered { 245 } else { 225 }), label);
+    if dropdown {
+        x += ui.calc_text_size(label)[0] + 8.;
+        draw.add_text([x, y + 1.], gray(160), CHEVRON);
+    }
+    if ui.is_item_hovered_with_flags(imgui::ItemHoveredFlags::DELAY_SHORT) {
+        ui.tooltip_text(tip);
+    }
+    pressed
+}
+
+/// The toolbar's entry to global search: drawn as a search field with its
+/// shortcut, so it reads as a place to type rather than another action.
+fn toolbar_search(ui: &imgui::Ui, width: f32) -> bool {
+    let p = ui.cursor_screen_pos();
+    let pressed = ui.invisible_button("##toolbar-search", [width, TOOLBAR_BUTTON_HEIGHT]);
+    #[cfg(test)]
+    record_script_control(ui, "Search");
+    let hovered = ui.is_item_hovered();
+    let draw = ui.get_window_draw_list();
+    let b = [p[0] + width, p[1] + TOOLBAR_BUTTON_HEIGHT];
+    draw.add_rect(p, b, gray(if hovered { 24 } else { 19 }))
+        .filled(true)
+        .rounding(14.)
+        .build();
+    draw.add_rect(p, b, if hovered { gray(92) } else { gray(58) })
+        .rounding(14.)
+        .build();
+    let y = p[1] + (TOOLBAR_BUTTON_HEIGHT - ui.text_line_height()) * 0.5;
+    draw.add_text([p[0] + 12., y], gray(150), MAGNIFIER);
+    draw.add_text(
+        [p[0] + 34., y],
+        gray(if hovered { 175 } else { 135 }),
+        "Search...",
+    );
+    let shortcut = "Ctrl+P";
+    let key_width = ui.calc_text_size(shortcut)[0] + 10.;
+    let key_x = b[0] - 8. - key_width;
+    if key_x > p[0] + 34. + ui.calc_text_size("Search...")[0] + 8. {
+        draw.add_rect([key_x, p[1] + 6.], [key_x + key_width, b[1] - 6.], gray(40))
+            .filled(true)
+            .rounding(3.)
+            .build();
+        draw.add_text([key_x + 5., y], gray(150), shortcut);
+    }
+    if ui.is_item_hovered_with_flags(imgui::ItemHoveredFlags::DELAY_SHORT) {
+        ui.tooltip_text("Search scripts, Blueprints, scenes, assets, actors and settings (Ctrl+P)");
+    }
+    pressed
+}
+
+fn toolbar_separator(ui: &imgui::Ui) {
+    ui.same_line_with_spacing(0., 0.);
+    let p = ui.cursor_screen_pos();
+    let x = p[0] + TOOLBAR_SEPARATOR * 0.5;
+    ui.get_window_draw_list()
+        .add_line(
+            [x, p[1] + 5.],
+            [x, p[1] + TOOLBAR_BUTTON_HEIGHT - 5.],
+            gray(62),
+        )
+        .build();
+    ui.dummy([TOOLBAR_SEPARATOR, TOOLBAR_BUTTON_HEIGHT]);
+    ui.same_line_with_spacing(0., 0.);
+}
+
+/// Right-hand toolbar group: build actions | search | layout.
+fn toolbar_actions(ui: &imgui::Ui, e: &mut Editor, width: f32, height: f32) {
+    let search_width = (width * 0.16).clamp(150., 230.);
+    let actions = [
+        (
+            "##toolbar-build",
+            HAMMER,
+            [0.97, 0.72, 0.33, 1.],
+            "Build",
+            "Compile the game for the selected target",
+            "build",
+        ),
+        (
+            "##toolbar-package-disc",
+            DISC,
+            [0.46, 0.72, 0.97, 1.],
+            "Package Disc",
+            "Build a PlayStation disc image of the project",
+            "export-disc",
+        ),
+    ];
+    let total = actions
+        .iter()
+        .map(|(_, glyph, _, label, _, _)| toolbar_button_width(ui, glyph, label, false))
+        .sum::<f32>()
+        + TOOLBAR_GAP
+        + TOOLBAR_SEPARATOR * 2.
+        + search_width
+        + toolbar_button_width(ui, COLUMNS, "Layout", true);
+    let top = ((height - TOOLBAR_BUTTON_HEIGHT) * 0.5).floor();
+    ui.same_line_with_pos((width - total - 12.).max(0.));
+    ui.set_cursor_pos([ui.cursor_pos()[0], top]);
+    for (i, (id, glyph, tint, label, tip, action)) in actions.into_iter().enumerate() {
+        if i > 0 {
+            ui.same_line_with_spacing(0., TOOLBAR_GAP);
+        }
+        if toolbar_button(ui, id, glyph, tint, label, false, tip) {
+            e.action(action);
+        }
+    }
+    toolbar_separator(ui);
+    if toolbar_search(ui, search_width) {
+        e.global_search.open_with("");
+    }
+    toolbar_separator(ui);
+    if toolbar_button(
+        ui,
+        "##toolbar-layout",
+        COLUMNS,
+        gray(200),
+        "Layout",
+        true,
+        "Window layouts",
+    ) {
+        ui.open_popup("layout-menu");
+    }
+    let anchor = [ui.item_rect_max()[0], ui.item_rect_max()[1] + 4.];
+    if crate::busy_ui::popup_open("layout-menu") {
+        unsafe {
+            imgui::sys::igSetNextWindowPos(
+                anchor.into(),
+                imgui::sys::ImGuiCond_Appearing as i32,
+                [1., 0.].into(),
+            );
+        }
+    }
+    let _vars = [
+        ui.push_style_var(imgui::StyleVar::WindowPadding([10., 8.])),
+        ui.push_style_var(imgui::StyleVar::ItemSpacing([10., 7.])),
+        ui.push_style_var(imgui::StyleVar::PopupRounding(4.)),
+    ];
+    ui.popup("layout-menu", || {
+        if ui
+            .menu_item_config("Sequencer")
+            .enabled(e.timeline_editor.open)
+            .build()
+        {
+            e.timeline_editor.layout = true;
+        }
+        if ui.menu_item("Default") {
+            e.reset_layout = true;
+        }
+    });
+    // A crisp edge between the toolbar band and the dock space below.
+    let window = ui.window_pos();
+    ui.get_window_draw_list()
+        .add_line(
+            [window[0], window[1] + height - 1.],
+            [window[0] + width, window[1] + height - 1.],
+            gray(16),
+        )
+        .build();
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn draw(
     ui: &imgui::Ui,
@@ -800,6 +1010,8 @@ pub fn draw(
             crate::memory_ui::window(ui, e);
         }
     }
+    // Panel buttons change the geometry selection too; show it this frame.
+    crate::mesh_editor::redraw_on_change(e);
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1016,6 +1228,25 @@ fn draw_workspace(
         });
     });
     about_dialog(ui, e);
+    // Ctrl+P works from text fields too: it never edits text in ImGui.
+    if !background
+        && !e.game_capture
+        && ui.io().key_ctrl
+        && !ui.io().key_shift
+        && !ui.io().key_alt
+        && ui.is_key_pressed_no_repeat(imgui::Key::P)
+        && !e.global_search.is_open()
+        // Opening a popup at the root level would dismiss another open dialog.
+        && !unsafe {
+            imgui::sys::igIsPopupOpen_ID(
+                0,
+                (imgui::sys::ImGuiPopupFlags_AnyPopupId
+                    | imgui::sys::ImGuiPopupFlags_AnyPopupLevel) as i32,
+            )
+        }
+    {
+        e.global_search.open_with("");
+    }
     if !background && !text_input_active(ui) && !e.game_capture {
         crate::mesh_editor::shortcuts(ui, e);
         crate::terrain_editor::shortcuts(ui, e);
@@ -1110,36 +1341,7 @@ fn draw_workspace(
                     },
                 );
             }
-            ui.same_line_with_pos(size[0] - 270.);
-            if ui.button("Build") {
-                e.action("build");
-            }
-            ui.same_line();
-            if ui.button("Package Disc") {
-                e.action("export-disc");
-            }
-            ui.same_line();
-            if ui.button(format!("{SEARCH}##projectsearch")) {
-                unsafe {
-                    imgui::sys::igSetWindowFocus_Str(c"\u{eb30} Project###Project".as_ptr());
-                }
-            }
-            ui.same_line();
-            if ui.button("Layout  \u{eab4}") {
-                ui.open_popup("layout-menu");
-            }
-            ui.popup("layout-menu", || {
-                if ui
-                    .menu_item_config("Sequencer")
-                    .enabled(e.timeline_editor.open)
-                    .build()
-                {
-                    e.timeline_editor.layout = true;
-                }
-                if ui.menu_item("Default") {
-                    e.reset_layout = true;
-                }
-            });
+            toolbar_actions(ui, e, size[0], toolbar_height);
         });
     drop(_padding);
     let padding = ui.push_style_var(imgui::StyleVar::WindowPadding([0., 0.]));
@@ -1211,7 +1413,11 @@ fn draw_workspace(
     if !background && e.critical_busy() {
         return;
     }
-    hierarchy(ui, e);
+    // Geometry editing replaces the Hierarchy until the mode ends, once its
+    // panel has taken the Hierarchy's dock node (see mesh_editor::window).
+    if !e.mesh_editor.open || !e.mesh_editor.docked {
+        hierarchy(ui, e);
+    }
     map_settings(ui, e);
     inspector(ui, e);
     project(ui, e, asset_font);
@@ -1326,6 +1532,9 @@ fn draw_workspace(
     e.timeline_editor
         .draw(ui, &e.root, &e.class_registry, &e.scene, &e.assets.index);
     e.view_dirty |= e.timeline_editor.scene_preview.scene.is_some();
+    if !background {
+        crate::global_search::draw(ui, e);
+    }
     if e.close_requested {
         ui.open_popup("Unsaved scene");
         e.close_requested = false;
@@ -1738,6 +1947,10 @@ struct ActorContext<'a> {
     passthrough: Vec<bool>,
     resolved: Vec<bool>,
     roots: Vec<usize>,
+    /// Ancestors opened this frame to bring a newly selected actor into view.
+    reveal: Vec<bool>,
+    /// The selected actor whose row is scrolled into view this frame.
+    target: Option<usize>,
     /// The placeable classes the actor menu's creation items offer.
     classes: &'a [ActorClass],
 }
@@ -1754,6 +1967,8 @@ fn actor_context<'a>(e: &Editor, classes: &'a [ActorClass]) -> ActorContext<'a> 
         passthrough: vec![false; actors.len()],
         resolved: vec![false; actors.len()],
         roots: Vec::new(),
+        reveal: vec![false; actors.len()],
+        target: None,
         classes,
     };
     let mut parent = vec![None; actors.len()];
@@ -1785,6 +2000,21 @@ fn actor_context<'a>(e: &Editor, classes: &'a [ActorClass]) -> ActorContext<'a> 
                 cx.visible[p] = true;
                 current = parent[p];
             }
+        }
+    }
+    // A selection made elsewhere (Scene, search, MCP) opens its branch so the
+    // highlighted row can be shown, even under a collapsed parent.
+    if e.reveal_selected {
+        cx.target = e
+            .selected_actor
+            .and_then(|id| index_of.get(&id).copied())
+            .or(e.selected)
+            .filter(|i| *i < actors.len());
+        let mut current = cx.target.and_then(|i| parent[i]);
+        for _ in 0..actors.len() {
+            let Some(p) = current else { break };
+            cx.reveal[p] = true;
+            current = parent[p];
         }
     }
     // A logical parent outside the current domain still holds the branch's place.
@@ -1848,10 +2078,13 @@ fn actor_node(
     }
     if !cx.in_domain[index] {
         let _muted = ui.push_style_color(C::Text, gray(120));
-        let node = ui
+        let mut config = ui
             .tree_node_config(label)
-            .flags(flags & !imgui::TreeNodeFlags::LEAF)
-            .push();
+            .flags(flags & !imgui::TreeNodeFlags::LEAF);
+        if cx.reveal[index] {
+            config = config.opened(true, Condition::Always);
+        }
+        let node = config.push();
         drop(_muted);
         if let Some(_node) = node {
             for child in &cx.children[index] {
@@ -1863,7 +2096,14 @@ fn actor_node(
     if e.is_actor_selected(id) {
         flags |= imgui::TreeNodeFlags::SELECTED;
     }
-    let node = ui.tree_node_config(label).flags(flags).push();
+    let mut config = ui.tree_node_config(label).flags(flags);
+    if cx.reveal[index] {
+        config = config.opened(true, Condition::Always);
+    }
+    let node = config.push();
+    if cx.target == Some(index) && !ui.is_item_visible() {
+        ui.set_scroll_here_y_with_ratio(0.5);
+    }
     out.rows.push(id);
     #[cfg(test)]
     record_script_control(ui, &format!("Hierarchy actor {id}"));
@@ -2073,6 +2313,10 @@ fn hierarchy_rename_finished(ui: &imgui::Ui, submit: bool, focus_requested: bool
 pub(crate) fn hierarchy(ui: &imgui::Ui, e: &mut Editor) {
     let actors = placeable_actor_classes(e);
     ui.window("\u{eb86} Hierarchy###Hierarchy").build(|| {
+        let dock = unsafe { imgui::sys::igGetWindowDockID() };
+        if dock != 0 {
+            e.hierarchy_dock = dock;
+        }
         let mut out = HierarchyResult::default();
         let mut actor_out = ActorResult::default();
         if ui.is_window_focused_with_flags(imgui::WindowFocusedFlags::ROOT_AND_CHILD_WINDOWS)
@@ -3404,6 +3648,8 @@ fn scene_view(
             .uv0([(1. - uv[0]) * 0.5, (1. - uv[1]) * 0.5])
             .uv1([(1. + uv[0]) * 0.5, (1. + uv[1]) * 0.5])
             .build(ui);
+        #[cfg(test)]
+        record_script_control(ui, "3D Scene image");
         crate::project_browser::scene_drop(ui, e);
         crate::game_helper_catalog::scene_drop(ui, e);
         let hovered = ui.is_item_hovered();
@@ -3468,20 +3714,12 @@ fn scene_view(
             e.view.look(ui.io().mouse_delta, true);
             e.view_dirty = true;
         }
-        let over_path_key = crate::camera_path_ui::overlay(
-            ui,
-            e,
-            [
-                position,
-                [position[0] + available[0], position[1] + available[1]],
-            ],
-            |p| {
-                [
-                    position[0] + (p[0] - (1. - uv[0]) * 480.) * factor,
-                    position[1] + (p[1] - (1. - uv[1]) * 300.) * factor,
-                ]
-            },
-        );
+        let clip = [position, [position[0] + available[0], position[1] + available[1]]];
+        let to_panel = |p: [f32; 2]| [
+            position[0] + (p[0] - (1. - uv[0]) * 480.) * factor,
+            position[1] + (p[1] - (1. - uv[1]) * 300.) * factor,
+        ];
+        let over_path_key = crate::camera_path_ui::overlay(ui, e, clip, to_panel);
         if !e.mesh_editor.open && !e.terrain_editor.sculpting() {
             crate::gizmo::draw(ui, e, position, available, factor, uv);
         }
@@ -3490,9 +3728,12 @@ fn scene_view(
         // Overlay controls own their clicks, even though they overlap the image.
         let over_tools = (7. ..=43.).contains(&local[0]) && (9. ..=121.).contains(&local[1]);
         let over_axes = local[0] >= available[0] - 95. && local[1] <= 85.;
+        let over_banner = crate::mesh_editor::banner_rect(ui, e, position, available)
+            .is_some_and(|[a, b]| (a[0]..=b[0]).contains(&mouse[0]) && (a[1]..=b[1]).contains(&mouse[1]));
         let eligible = hovered
             && !over_tools
             && !over_axes
+            && !over_banner
             && !over_orientation
             && !over_path_key
             && !e.playing
@@ -3502,21 +3743,38 @@ fn scene_view(
             && ui.io().mouse_wheel == 0.
             && e.drag_axis.is_none();
         let pixel = crate::picking::texture_pixel(mouse, position, factor, uv);
+        // Geometry editing highlights the element a click would select.
+        crate::mesh_editor::hover(
+            e,
+            (eligible && !crate::mesh_editor::boxing(e)).then_some(pixel),
+        );
         // A brush needs press-drag-release, which the click gesture cannot
         // express. While the terrain tool is stroking it owns the viewport, so
         // selection and the gizmo never fight it for the same drag.
-        let sculpting = crate::terrain_editor::drag(ui, e, pixel, eligible);
+        let spline_gesture = crate::spline_editor::overlay(ui, e, pixel, eligible && !e.critical_busy(), clip, to_panel);
+        let sculpting = crate::terrain_editor::drag(ui, e, pixel, eligible && !spline_gesture);
+        // Geometry editing turns left drags into box or paint selection.
+        let selecting = !sculpting
+            && crate::mesh_editor::drag(
+                ui,
+                e,
+                clip,
+                |mouse| crate::picking::texture_pixel(mouse, position, factor, uv),
+                eligible && !spline_gesture,
+            );
         if !sculpting
             && e.scene_click.update(
                 mouse,
                 ui.is_mouse_clicked(imgui::MouseButton::Left),
                 ui.is_mouse_released(imgui::MouseButton::Left),
                 ui.is_mouse_down(imgui::MouseButton::Left),
-                eligible,
+                eligible && !spline_gesture,
             )
+            && !selecting
         {
             e.selected_asset = None;
-            if !crate::mesh_editor::pick(e, pixel, ui.io().key_ctrl) {
+            let op = crate::mesh_editor::SelectOp::click(ui.io().key_shift, ui.io().key_ctrl);
+            if !crate::mesh_editor::pick(e, pixel, op) {
                 let scene = e
                     .timeline_editor
                     .scene_preview
@@ -3524,7 +3782,9 @@ fn scene_view(
                     .as_ref()
                     .filter(|_| e.timeline_editor.open && !e.playing)
                     .unwrap_or(&e.scene);
-                e.selected = crate::picking::pick(scene, &e.view, pixel);
+                let picked = crate::picking::pick(scene, &e.view, pixel)
+                    .and_then(|index| Some((index, scene.actors.get(index)?.id)));
+                e.select_picked(picked);
             }
             e.view_dirty = true;
             e.reveal_selected = e.selected.is_some();
@@ -3567,6 +3827,7 @@ fn scene_view(
             });
         drop(tool_spacing);
         drop(tool_padding);
+        crate::mesh_editor::banner(ui, e, position, available);
         crate::gizmo::draw_orientation(ui, &e.view, &e.scene_orientation, orientation_position);
     });
     if !orientation_visible {
@@ -3728,6 +3989,117 @@ fn game_view(
 #[cfg(test)]
 mod interaction_tests {
     use super::*;
+
+    #[test]
+    fn spline_scene_draw_drag_undo_and_reopen() {
+        let mut context = crate::gui::tests::imgui_context();
+        configure_input(context.io_mut());
+        context.io_mut().display_size = [1200., 800.];
+        context.io_mut().delta_time = 1. / 60.;
+        context.fonts().build_rgba32_texture();
+        context.load_ini_settings("[Window][###Scene]\nPos=10,10\nSize=1100,700\nCollapsed=0\n");
+        let root = crate::workspace::tests::temp("spline-scene");
+        let project =
+            crate::workspace::create(&root, "Spline", crate::workspace::Template::Basic).unwrap();
+        let mut editor = Editor::open(project).unwrap();
+        editor.auto_build = false;
+        editor.view = crate::viewport::View {
+            distance: 20.,
+            ..Default::default()
+        };
+        editor.action("create-3d-spline");
+        let index = editor.selected.unwrap();
+        let actor = editor.scene.actors[index].id;
+        editor.scene.actors[index].rotation = [10., 30., 0.];
+        editor.scene.actors[index].scale = [1.3, 1., 0.8];
+        editor.changed();
+        let frame = |ctx: &mut imgui::Context, e: &mut Editor| {
+            scene_view(
+                ctx.frame(),
+                e,
+                imgui::TextureId::new(1),
+                imgui::TextureId::new(2),
+                [960., 600.],
+            );
+            ctx.render();
+        };
+        frame(&mut context, &mut editor);
+        frame(&mut context, &mut editor);
+        let center = script_control("3D Scene image").unwrap();
+        let size = editor.scene_panel_size;
+        let scale = (size[0] / 960.).max(size[1] / 600.);
+        let world = editor.scene.world_matrix(index);
+        let view = editor.view;
+        let screen = |p| {
+            let p = crate::viewport::project(&view, world.point(p));
+            [
+                center[0] + (p[0] - 480.) * scale,
+                center[1] + (p[1] - 300.) * scale,
+            ]
+        };
+        let curve = |e: &Editor| e.mesh_editor.doc.as_ref().unwrap().spline.clone().unwrap();
+        let point = [2., 0., 5.];
+        context.io_mut().add_mouse_pos_event(screen(point));
+        context.io_mut().add_key_event(imgui::Key::ModShift, true);
+        frame(&mut context, &mut editor);
+        context
+            .io_mut()
+            .add_mouse_button_event(imgui::MouseButton::Left, true);
+        frame(&mut context, &mut editor);
+        context
+            .io_mut()
+            .add_mouse_button_event(imgui::MouseButton::Left, false);
+        context.io_mut().add_key_event(imgui::Key::ModShift, false);
+        frame(&mut context, &mut editor);
+        let appended = curve(&editor);
+        assert_eq!(appended.points.len(), 3, "{:?}", editor.mesh_editor.error);
+        // ImGui rounds the supplied mouse position to whole screen pixels.
+        let on_target = |actual: [f32; 3], expected| {
+            actual[1].abs() < 0.0001
+                && screen(actual)
+                    .iter()
+                    .zip(screen(expected))
+                    .all(|(a, b)| (a - b).abs() < 1.5)
+        };
+        assert!(on_target(appended.points[2].position, point));
+        let moved = [3.5, 0., 4.];
+        context
+            .io_mut()
+            .add_mouse_button_event(imgui::MouseButton::Left, true);
+        frame(&mut context, &mut editor);
+        context.io_mut().add_mouse_pos_event(screen(moved));
+        frame(&mut context, &mut editor);
+        assert_eq!(curve(&editor), appended, "drag commits once on release");
+        context
+            .io_mut()
+            .add_mouse_button_event(imgui::MouseButton::Left, false);
+        frame(&mut context, &mut editor);
+        let edited = curve(&editor);
+        assert!(on_target(edited.points[2].position, moved), "{edited:?}");
+        crate::mesh_editor::undo(&mut editor, false).unwrap();
+        assert_eq!(curve(&editor), appended);
+        crate::mesh_editor::undo(&mut editor, true).unwrap();
+        assert!(editor.save());
+        let reopened = crate::scene::Scene::load(&editor.scene_path()).unwrap();
+        let index = reopened.actor_index(actor).unwrap();
+        let doc = reopened.actors[index]
+            .editable_mesh
+            .as_ref()
+            .unwrap()
+            .document
+            .as_ref()
+            .unwrap();
+        assert_eq!(doc.spline.as_ref(), Some(&edited));
+        let catalog = crate::scripts::catalog(&root).unwrap();
+        let registry = crate::scripts::declaration_registry(&root).unwrap();
+        let header = crate::project::scene_header_with_registry(
+            &reopened, &catalog, &reopened, true, &reopened, &registry,
+        )
+        .unwrap();
+        assert!(header.contains("MeshGeometry"));
+        drop(editor);
+        std::fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn camera_speed_dropdown_changes_navigation_and_preserves_scene_data() {
@@ -4127,6 +4499,87 @@ mod interaction_tests {
             "Leaf rows also frame on double click"
         );
         assert!(editor.actor_rename.is_none());
+    }
+
+    /// An actor picked in the Scene view is the Hierarchy's selection too: its
+    /// row is highlighted (a child as well as a root), scrolled into view when
+    /// it was off screen, and empty space clears the highlight.
+    #[test]
+    fn scene_view_picks_select_and_reveal_the_hierarchy_row() {
+        let mut context = crate::gui::tests::imgui_context();
+        configure_input(context.io_mut());
+        context.io_mut().display_size = [900., 650.];
+        context.io_mut().delta_time = 1. / 60.;
+        context
+            .fonts()
+            .add_font(&[imgui::FontSource::DefaultFontData { config: None }]);
+        context.fonts().build_rgba32_texture();
+        context.load_ini_settings("[Window][###Hierarchy]\nPos=10,10\nSize=360,600\nCollapsed=0\n");
+        let root = crate::workspace::tests::temp("hierarchy-scene-pick");
+        let mut editor = Editor::new(root.clone());
+        editor.auto_build = false;
+        editor.scene.actors.clear();
+        editor.catalog = crate::mcp_tests::actor_catalog();
+        editor.class_registry =
+            crate::blueprint::registry_from_catalog(&editor.root, &editor.catalog);
+        editor.registry_revision += 1;
+        editor.create_actor("epok::Actor3D");
+        let player = editor.selected_actor.unwrap();
+        editor.create_actor_under("epok::Actor3D", Some(player));
+        let visual = editor.selected_actor.unwrap();
+        for _ in 0..60 {
+            editor.create_actor("epok::Actor3D");
+        }
+        let last = editor.selected_actor.unwrap();
+        editor.select_actor(None);
+
+        fn frame(ctx: &mut imgui::Context, e: &mut Editor) {
+            SCRIPT_BUTTONS.with(|buttons| buttons.borrow_mut().clear());
+            let ui = ctx.frame();
+            hierarchy(ui, e);
+            ctx.render();
+        }
+        // What the Scene view does with a pick, without rendering the scene.
+        fn pick(ctx: &mut imgui::Context, e: &mut Editor, id: Option<uuid::Uuid>) {
+            let picked = id.map(|id| (e.scene.actor_index(id).unwrap(), id));
+            e.select_picked(picked);
+            e.reveal_selected = e.selected.is_some();
+            for _ in 0..4 {
+                frame(ctx, e);
+            }
+        }
+        let highlighted = |id: uuid::Uuid| script_control(&format!("Hierarchy highlighted {id}"));
+        for _ in 0..3 {
+            frame(&mut context, &mut editor);
+        }
+        // The picked child, not a row selected earlier in the Hierarchy.
+        editor.select_actor(Some(player));
+        pick(&mut context, &mut editor, Some(visual));
+        assert_eq!(editor.selected_actor, Some(visual));
+        assert_eq!(editor.selected, editor.scene.actor_index(visual));
+        assert!(
+            highlighted(visual).is_some(),
+            "the picked child is highlighted"
+        );
+        assert!(highlighted(player).is_none(), "the previous row is not");
+        // A row far below the fold is scrolled into the 600 px panel.
+        let before = script_control(&format!("Hierarchy actor {last}")).unwrap();
+        assert!(
+            before[1] > 610.,
+            "the last row starts off screen: {before:?}"
+        );
+        pick(&mut context, &mut editor, Some(last));
+        let row = highlighted(last).expect("the picked root is highlighted");
+        assert!(
+            (10. ..610.).contains(&row[1]),
+            "scrolled into view: {row:?}"
+        );
+        // Empty space clears the selection and the highlight.
+        pick(&mut context, &mut editor, None);
+        assert!(editor.selected.is_none() && editor.selected_actor.is_none());
+        assert!(highlighted(last).is_none());
+        drop(context);
+        let _ = std::fs::remove_dir_all(root);
     }
 
     /// The actor menu keeps Save as Dungeon Room in place, disabled on a leaf,
