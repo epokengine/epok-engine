@@ -876,7 +876,10 @@ fn session(e: &Editor) -> Option<(usize, &Document)> {
 fn ray(e: &Editor, inverse: &Matrix, pixel: [f32; 2]) -> ([f32; 3], [f32; 3]) {
     let near = e.view.unproject(pixel, 0.);
     let far = e.view.unproject(pixel, 1.);
-    (inverse.point(near), inverse.vector(crate::lighting::sub(far, near)))
+    (
+        inverse.point(near),
+        inverse.vector(crate::lighting::sub(far, near)),
+    )
 }
 /// How much nearer than a point a face may be and still not hide it, so the
 /// faces that meet at an element never hide it themselves.
@@ -900,16 +903,37 @@ impl<'a> Occluders<'a> {
                     let corners = f.vertices.map(|v| projected[v as usize]);
                     if corners.iter().any(|p| p[2] <= 1.) {
                         // Too close to the camera to project reliably.
-                        return [f32::NEG_INFINITY, f32::NEG_INFINITY, f32::INFINITY, f32::INFINITY];
+                        return [
+                            f32::NEG_INFINITY,
+                            f32::NEG_INFINITY,
+                            f32::INFINITY,
+                            f32::INFINITY,
+                        ];
                     }
                     corners.iter().fold(
-                        [f32::INFINITY, f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY],
-                        |b, p| [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[0]), b[3].max(p[1])],
+                        [
+                            f32::INFINITY,
+                            f32::INFINITY,
+                            f32::NEG_INFINITY,
+                            f32::NEG_INFINITY,
+                        ],
+                        |b, p| {
+                            [
+                                b[0].min(p[0]),
+                                b[1].min(p[1]),
+                                b[2].max(p[0]),
+                                b[3].max(p[1]),
+                            ]
+                        },
                     )
                 })
             })
             .collect();
-        Some(Self { doc, inverse, bounds })
+        Some(Self {
+            doc,
+            inverse,
+            bounds,
+        })
     }
     /// Whether no face of the mesh is in front of `point` (Scene pixel, depth).
     fn front(&self, e: &Editor, point: [f32; 3]) -> bool {
@@ -928,7 +952,9 @@ impl<'a> Occluders<'a> {
 pub fn hit_test(e: &Editor, pixel: [f32; 2]) -> Option<Option<Hit>> {
     let (index, doc) = session(e)?;
     let inverse = e.scene.world_matrix(index).inverse().ok()?;
-    let usable = |f: &mesh::Face| e.mesh_editor.visible(doc, f.group) && e.mesh_editor.unlocked(doc, f.group);
+    let usable = |f: &mesh::Face| {
+        e.mesh_editor.visible(doc, f.group) && e.mesh_editor.unlocked(doc, f.group)
+    };
     let hit = match e.mesh_editor.mode {
         Mode::Edges => {
             let world = e.scene.world_matrix(index);
@@ -939,8 +965,14 @@ pub fn hit_test(e: &Editor, pixel: [f32; 2]) -> Option<Option<Hit>> {
                 .collect::<BTreeSet<_>>()
                 .into_iter()
                 .filter_map(|edge| {
-                    let a = crate::viewport::project(&e.view, world.point(doc.vertices[edge[0] as usize]));
-                    let b = crate::viewport::project(&e.view, world.point(doc.vertices[edge[1] as usize]));
+                    let a = crate::viewport::project(
+                        &e.view,
+                        world.point(doc.vertices[edge[0] as usize]),
+                    );
+                    let b = crate::viewport::project(
+                        &e.view,
+                        world.point(doc.vertices[edge[1] as usize]),
+                    );
                     if a[2] <= 1. || b[2] <= 1. {
                         return None;
                     }
@@ -949,7 +981,8 @@ pub fn hit_test(e: &Editor, pixel: [f32; 2]) -> Option<Option<Hit>> {
                     if len < 0.001 {
                         return None;
                     }
-                    let t = (((pixel[0] - a[0]) * d[0] + (pixel[1] - a[1]) * d[1]) / len).clamp(0., 1.);
+                    let t =
+                        (((pixel[0] - a[0]) * d[0] + (pixel[1] - a[1]) * d[1]) / len).clamp(0., 1.);
                     let distance = (pixel[0] - a[0] - d[0] * t).hypot(pixel[1] - a[1] - d[1] * t);
                     // Only edges near the cursor pay for the occlusion test.
                     if distance > 10. {
@@ -976,7 +1009,8 @@ pub fn hit_test(e: &Editor, pixel: [f32; 2]) -> Option<Option<Hit>> {
                 .collect::<BTreeSet<_>>()
                 .into_iter()
                 .filter_map(|i| {
-                    let p = crate::viewport::project(&e.view, world.point(doc.vertices[i as usize]));
+                    let p =
+                        crate::viewport::project(&e.view, world.point(doc.vertices[i as usize]));
                     let d = (p[0] - pixel[0]).hypot(p[1] - pixel[1]);
                     (p[2] > 1. && d <= 10.).then_some((i, d, p[2]))
                 })
@@ -1061,7 +1095,11 @@ fn box_hits(e: &Editor, a: [f32; 2], b: [f32; 2], occluded: bool) -> Vec<Hit> {
 /// Combine `hits` with the selection of the current mode. Replace clears it
 /// first, so a plain click on nothing empties it.
 fn apply(e: &mut Editor, hits: &[Hit], op: SelectOp) {
-    fn combine<T: Ord + Clone>(set: &mut BTreeSet<T>, items: impl Iterator<Item = T>, op: SelectOp) -> bool {
+    fn combine<T: Ord + Clone>(
+        set: &mut BTreeSet<T>,
+        items: impl Iterator<Item = T>,
+        op: SelectOp,
+    ) -> bool {
         let before = set.clone();
         if op == SelectOp::Replace {
             set.clear();
@@ -1143,7 +1181,10 @@ fn paint(e: &mut Editor, from: [f32; 2], to: [f32; 2], op: SelectOp, include_sta
     let mut hits = Vec::new();
     for k in usize::from(!include_start)..=steps {
         let t = k as f32 / steps as f32;
-        let p = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+        let p = [
+            from[0] + (to[0] - from[0]) * t,
+            from[1] + (to[1] - from[1]) * t,
+        ];
         if let Some(Some(hit)) = hit_test(e, p)
             && !hits.contains(&hit)
         {
@@ -1171,7 +1212,9 @@ fn draw_box(ui: &Ui, a: [f32; 2], b: [f32; 2]) {
     let min = [a[0].min(b[0]), a[1].min(b[1])];
     let max = [a[0].max(b[0]), a[1].max(b[1])];
     let list = ui.get_window_draw_list();
-    list.add_rect(min, max, [0.3, 0.76, 1., 0.12]).filled(true).build();
+    list.add_rect(min, max, [0.3, 0.76, 1., 0.12])
+        .filled(true)
+        .build();
     list.add_rect(min, max, [0.3, 0.76, 1., 0.9]).build();
 }
 /// Left drags in the Scene view while editing geometry. A box selects what it
@@ -1190,7 +1233,8 @@ pub fn drag(
         e.mesh_editor.gesture = Gesture::Idle;
         return false;
     }
-    let mouse: [f32; 2] = std::array::from_fn(|i| ui.io().mouse_pos[i].clamp(view[0][i], view[1][i]));
+    let mouse: [f32; 2] =
+        std::array::from_fn(|i| ui.io().mouse_pos[i].clamp(view[0][i], view[1][i]));
     let pixel = to_pixel(mouse);
     let down = ui.is_mouse_down(imgui::MouseButton::Left);
     match e.mesh_editor.gesture {
@@ -1200,7 +1244,10 @@ pub fn drag(
             }
             false
         }
-        Gesture::Pressed { mouse: start, pixel: from } => {
+        Gesture::Pressed {
+            mouse: start,
+            pixel: from,
+        } => {
             if !down {
                 e.mesh_editor.gesture = Gesture::Idle;
                 return false;
@@ -1507,13 +1554,24 @@ fn tile(ui: &Ui, glyph: &str, label: &str, id: &str, active: bool) -> bool {
     let icon = ui.calc_text_size(glyph);
     draw.add_text(
         [p[0] + (TILE[0] - icon[0]) * 0.5, p[1] + 11.],
-        if active { [1., 1., 1., 1.] } else { crate::gui::gray(225) },
+        if active {
+            [1., 1., 1., 1.]
+        } else {
+            crate::gui::gray(225)
+        },
         glyph,
     );
     let text = ui.calc_text_size(label);
     draw.add_text(
-        [p[0] + ((TILE[0] - text[0]) * 0.5).max(4.), b[1] - text[1] - 8.],
-        if active { [0.85, 0.92, 1., 1.] } else { crate::gui::gray(195) },
+        [
+            p[0] + ((TILE[0] - text[0]) * 0.5).max(4.),
+            b[1] - text[1] - 8.,
+        ],
+        if active {
+            [0.85, 0.92, 1., 1.]
+        } else {
+            crate::gui::gray(195)
+        },
         label,
     );
     if hovered {
@@ -1577,64 +1635,78 @@ pub fn window(ui: &Ui, e: &mut Editor) {
     // frame late). A floating Hierarchy has no node: the panel floats instead.
     if e.mesh_editor.dock_pending && e.hierarchy_dock != 0 {
         unsafe {
-            imgui::sys::igSetNextWindowDockID(e.hierarchy_dock, imgui::sys::ImGuiCond_Always as i32);
+            imgui::sys::igSetNextWindowDockID(
+                e.hierarchy_dock,
+                imgui::sys::ImGuiCond_Always as i32,
+            );
             imgui::sys::igSetNextWindowFocus();
         }
     }
     let mut open = true;
     let _padding = ui.push_style_var(imgui::StyleVar::WindowPadding([10., 8.]));
-    ui.window(if spline { "Spline 3D###Blockout" } else { "\u{f304} Geometry###Blockout" })
-        .opened(&mut open)
-        .position([20., 80.], Condition::FirstUseEver)
-        .size([340., (ui.io().display_size[1] - 110.).min(720.)], Condition::FirstUseEver)
-        .size_constraints([260., 360.], [1400., 1600.])
-        .build(|| {
-            let dock = unsafe { imgui::sys::igGetWindowDockID() };
-            e.mesh_editor.docked = dock != 0 && dock == e.hierarchy_dock;
-            if e.mesh_editor.docked {
-                e.mesh_editor.dock_pending = false;
+    ui.window(if spline {
+        "Spline 3D###Blockout"
+    } else {
+        "\u{f304} Geometry###Blockout"
+    })
+    .opened(&mut open)
+    .position([20., 80.], Condition::FirstUseEver)
+    .size(
+        [340., (ui.io().display_size[1] - 110.).min(720.)],
+        Condition::FirstUseEver,
+    )
+    .size_constraints([260., 360.], [1400., 1600.])
+    .build(|| {
+        let dock = unsafe { imgui::sys::igGetWindowDockID() };
+        e.mesh_editor.docked = dock != 0 && dock == e.hierarchy_dock;
+        if e.mesh_editor.docked {
+            e.mesh_editor.dock_pending = false;
+        }
+        let Some(record) = e.mesh_editor.record.clone() else {
+            return;
+        };
+        let _disabled = ui.begin_disabled(spline && e.critical_busy());
+        if header(ui, e) {
+            return;
+        }
+        if spline {
+            if e.mesh_editor.target.is_none() && button(ui, "Add instance to scene") {
+                let result = add_instance(e);
+                report(e, result);
             }
-            let Some(record) = e.mesh_editor.record.clone() else {
+            if button(ui, "Reload external changes") {
+                open_asset_reload(e, &record);
+            }
+            let Some(doc) = &e.mesh_editor.doc else {
                 return;
             };
-            let _disabled = ui.begin_disabled(spline && e.critical_busy());
-            if header(ui, e) {
-                return;
-            }
-            if spline {
-                if e.mesh_editor.target.is_none() && button(ui, "Add instance to scene") {
-                    let result = add_instance(e);
-                    report(e, result);
-                }
-                if button(ui, "Reload external changes") {
-                    open_asset_reload(e, &record);
-                }
-                let Some(doc) = &e.mesh_editor.doc else { return; };
-                let Some(curve) = doc.spline.clone() else { return; };
-                let faces = doc.faces.len();
-                let slots = doc.materials.clone();
-                if let Some(_tabs) = ui.tab_bar("Spline tabs") {
-                    if let Some(_tab) = ui.tab_item("Path") {
-                        crate::spline_editor::panel(ui, e, &curve, faces, &slots);
-                    }
-                    if let Some(_tab) = ui.tab_item("Materials") {
-                        slot_controls(ui, e, &slots);
-                    }
-                }
-                return;
-            }
-            let Some(doc) = e.mesh_editor.doc.clone() else {
+            let Some(curve) = doc.spline.clone() else {
                 return;
             };
-            categories(ui, e);
-            ui.separator();
-            let footer = ui.frame_height_with_spacing() + 6.;
-            ui.child_window("##geometry-tools")
-                .size([0., -footer])
-                .build(|| tools(ui, e, &doc, &record));
-            ui.separator();
-            panel_footer(ui, e, &doc, &record);
-        });
+            let faces = doc.faces.len();
+            let slots = doc.materials.clone();
+            if let Some(_tabs) = ui.tab_bar("Spline tabs") {
+                if let Some(_tab) = ui.tab_item("Path") {
+                    crate::spline_editor::panel(ui, e, &curve, faces, &slots);
+                }
+                if let Some(_tab) = ui.tab_item("Materials") {
+                    slot_controls(ui, e, &slots);
+                }
+            }
+            return;
+        }
+        let Some(doc) = e.mesh_editor.doc.clone() else {
+            return;
+        };
+        categories(ui, e);
+        ui.separator();
+        let footer = ui.frame_height_with_spacing() + 6.;
+        ui.child_window("##geometry-tools")
+            .size([0., -footer])
+            .build(|| tools(ui, e, &doc, &record));
+        ui.separator();
+        panel_footer(ui, e, &doc, &record);
+    });
     if !open {
         close(e);
     }
@@ -1668,7 +1740,10 @@ fn header(ui: &Ui, e: &mut Editor) -> bool {
     if ui.is_item_hovered()
         && let Some(record) = &e.mesh_editor.record
     {
-        ui.tooltip_text(format!("{name}\n{}", assets::path_string(&e.root, &record.path)));
+        ui.tooltip_text(format!(
+            "{name}\n{}",
+            assets::path_string(&e.root, &record.path)
+        ));
     }
     if !e.mesh_editor.editing_spline() {
         for (i, (mode, label, tip)) in MODES.into_iter().enumerate() {
@@ -1776,7 +1851,11 @@ fn panel_footer(ui: &Ui, e: &Editor, _doc: &Document, record: &assets::Record) {
         .scene
         .actors
         .iter()
-        .filter(|v| v.editable_mesh.as_ref().is_some_and(|m| m.asset == record.meta.id))
+        .filter(|v| {
+            v.editable_mesh
+                .as_ref()
+                .is_some_and(|m| m.asset == record.meta.id)
+        })
         .count();
     if users > 1 {
         ui.same_line();
@@ -1814,7 +1893,11 @@ fn asset_section(ui: &Ui, e: &mut Editor, doc: &Document, record: &assets::Recor
         .scene
         .actors
         .iter()
-        .filter(|v| v.editable_mesh.as_ref().is_some_and(|m| m.asset == record.meta.id))
+        .filter(|v| {
+            v.editable_mesh
+                .as_ref()
+                .is_some_and(|m| m.asset == record.meta.id)
+        })
         .count();
     ui.text_wrapped(format!(
         "Shared asset: {users} instance(s) in this scene. Edits save automatically."
@@ -1911,7 +1994,10 @@ fn banner_layout(ui: &Ui, e: &Editor, available: f32) -> BannerLayout {
     let text = |t: &str| ui.calc_text_size(t)[0];
     let button = |t: &str| text(t) + 16.;
     let icon = text(BANNER_ICON) + SPACING;
-    let identity = MODES.iter().map(|(_, label, _)| button(label) + SPACING).sum::<f32>()
+    let identity = MODES
+        .iter()
+        .map(|(_, label, _)| button(label) + SPACING)
+        .sum::<f32>()
         + text("No vertices selected");
     let actions = ui.frame_height()
         + 4.
@@ -1939,7 +2025,10 @@ fn banner_layout(ui: &Ui, e: &Editor, available: f32) -> BannerLayout {
         one(core, false, false)
     } else {
         BannerLayout {
-            size: [((icon + identity).max(actions) + PADDING).min(limit), row * 2. - 6.],
+            size: [
+                ((icon + identity).max(actions) + PADDING).min(limit),
+                row * 2. - 6.,
+            ],
             title: false,
             name: false,
             two_rows: true,
@@ -2006,8 +2095,9 @@ pub fn banner(ui: &Ui, e: &mut Editor, origin: [f32; 2], available: [f32; 2]) {
             for (mode, label, tip) in MODES {
                 ui.same_line();
                 let current = e.mesh_editor.mode == mode;
-                let active = current
-                    .then(|| ui.push_style_color(imgui::StyleColor::Button, [0.16, 0.36, 0.62, 1.]));
+                let active = current.then(|| {
+                    ui.push_style_color(imgui::StyleColor::Button, [0.16, 0.36, 0.62, 1.])
+                });
                 if button(ui, label) {
                     set_mode(e, mode);
                 }
@@ -2120,7 +2210,9 @@ fn select_section(ui: &Ui, e: &mut Editor, doc: &Document) {
             e.mesh_editor.selected = doc
                 .faces
                 .iter()
-                .filter(|f| e.mesh_editor.visible(doc, f.group) && e.mesh_editor.unlocked(doc, f.group))
+                .filter(|f| {
+                    e.mesh_editor.visible(doc, f.group) && e.mesh_editor.unlocked(doc, f.group)
+                })
                 .map(|f| f.id)
                 .collect();
             if e.mesh_editor.mode == Mode::Edges {
@@ -2154,12 +2246,15 @@ fn select_section(ui: &Ui, e: &mut Editor, doc: &Document) {
                 e.mesh_editor.selected = doc
                     .faces
                     .iter()
-                    .filter(|f| e.mesh_editor.visible(doc, f.group) && e.mesh_editor.unlocked(doc, f.group))
+                    .filter(|f| {
+                        e.mesh_editor.visible(doc, f.group) && e.mesh_editor.unlocked(doc, f.group)
+                    })
                     .filter(|f| {
                         let q = doc.points(f);
                         crate::lighting::dot(n, mesh::face_normal(q)) > 0.999
                             && q.iter().all(|q| {
-                                crate::lighting::dot(n, crate::lighting::sub(*q, p[0])).abs() < 0.001
+                                crate::lighting::dot(n, crate::lighting::sub(*q, p[0])).abs()
+                                    < 0.001
                             })
                     })
                     .map(|f| f.id)
@@ -2282,7 +2377,9 @@ fn transform_section(ui: &Ui, e: &mut Editor, doc: &Document) {
         });
         report(e, result);
     }
-    ui.text_wrapped("Results snap to the Create grid. Shared corners move with every face that uses them.");
+    ui.text_wrapped(
+        "Results snap to the Create grid. Shared corners move with every face that uses them.",
+    );
 }
 /// Topology tools: pick one, then apply it to the selection.
 fn model_section(ui: &Ui, e: &mut Editor, doc: &Document) {
@@ -2297,10 +2394,20 @@ fn model_section(ui: &Ui, e: &mut Editor, doc: &Document) {
             if edges { "Bevel" } else { "Push in" },
             "Push faces in or bevel an edge",
         ),
-        (ModelTool::Subdivide, "\u{f00a}", "Subdivide", "Subdivide selected faces"),
+        (
+            ModelTool::Subdivide,
+            "\u{f00a}",
+            "Subdivide",
+            "Subdivide selected faces",
+        ),
         (ModelTool::Flip, "\u{f0ec}", "Flip", "Flip face winding"),
         (ModelTool::Delete, "\u{f1f8}", "Delete", "Delete faces"),
-        (ModelTool::Extract, "\u{f24d}", "Extract", "Extract to a child actor"),
+        (
+            ModelTool::Extract,
+            "\u{f24d}",
+            "Extract",
+            "Extract to a child actor",
+        ),
     ];
     let tiles = tools
         .iter()
@@ -2357,11 +2464,13 @@ fn model_section(ui: &Ui, e: &mut Editor, doc: &Document) {
                     for f in &mut d.faces {
                         if selected.contains(&f.id) {
                             if f.vertices[2] == f.vertices[3] {
-                                f.vertices = [f.vertices[0], f.vertices[2], f.vertices[1], f.vertices[1]];
+                                f.vertices =
+                                    [f.vertices[0], f.vertices[2], f.vertices[1], f.vertices[1]];
                                 f.uv = [f.uv[0], f.uv[2], f.uv[1], f.uv[1]];
                                 f.vertex_colors = f.vertex_colors.map(|c| [c[0], c[2], c[1], c[1]]);
                             } else {
-                                f.vertices = [f.vertices[0], f.vertices[3], f.vertices[2], f.vertices[1]];
+                                f.vertices =
+                                    [f.vertices[0], f.vertices[3], f.vertices[2], f.vertices[1]];
                                 f.uv = [f.uv[0], f.uv[3], f.uv[2], f.uv[1]];
                                 f.vertex_colors = f.vertex_colors.map(|c| [c[0], c[3], c[2], c[1]]);
                             }
@@ -2406,8 +2515,10 @@ fn texture_correction(ui: &Ui, e: &mut Editor, doc: &Document) {
         .display_format("%.2f")
         .build(ui, &mut e.mesh_editor.max_edge);
     if ui.is_item_hovered() {
-        ui.tooltip_text("Local units of this mesh; the actor's scale multiplies them.
-Smaller faces bend textures less on PlayStation, at the cost of more triangles.");
+        ui.tooltip_text(
+            "Local units of this mesh; the actor's scale multiplies them.
+Smaller faces bend textures less on PlayStation, at the cost of more triangles.",
+        );
     }
     let max_edge = e
         .mesh_editor
@@ -2901,7 +3012,11 @@ pub fn verify_interactions(context: &mut imgui::Context) {
     e.mesh_editor.category = Category::Texture;
     click(context, &mut e, 0, "Subdivide large faces");
     let split = e.mesh_editor.doc.clone().unwrap();
-    assert_eq!(split.faces.len(), 48, "two unit boxes, every face cut 2 x 2");
+    assert_eq!(
+        split.faces.len(),
+        48,
+        "two unit boxes, every face cut 2 x 2"
+    );
     split.validate().unwrap();
     frame(context, &mut e, 0);
     assert!(
@@ -3246,14 +3361,22 @@ mod session_tests {
         .unwrap();
         assert!(changed_in_session(&e));
         revert(&mut e).unwrap();
-        assert_eq!(e.mesh_editor.doc.as_ref(), Some(&start), "Revert restores the start");
+        assert_eq!(
+            e.mesh_editor.doc.as_ref(),
+            Some(&start),
+            "Revert restores the start"
+        );
         undo(&mut e, false).unwrap();
         assert!(changed_in_session(&e), "Revert is one Undo step");
 
         // The face under the cursor is tracked for hover feedback.
         let pixel = crate::viewport::project(&e.view, [0., 0., 0.]);
         hover(&mut e, Some([pixel[0], pixel[1]]));
-        assert!(matches!(e.mesh_editor.hover, Some(Hit::Face(_))), "{:?}", e.mesh_editor.hover);
+        assert!(
+            matches!(e.mesh_editor.hover, Some(Hit::Face(_))),
+            "{:?}",
+            e.mesh_editor.hover
+        );
         hover(&mut e, None);
         assert_eq!(e.mesh_editor.hover, None);
 
@@ -3266,7 +3389,10 @@ mod session_tests {
         e.select_actor(Some(other_id));
         assert!(!e.mesh_editor.open);
         assert_eq!(e.selected_actor, Some(other_id));
-        assert!(e.mesh_editor.revision > revision, "the Scene view redraws without the mode");
+        assert!(
+            e.mesh_editor.revision > revision,
+            "the Scene view redraws without the mode"
+        );
 
         // Done (here: closing) keeps the edited actor selected.
         let record = e.mesh_editor.record.clone().unwrap();
@@ -3303,14 +3429,19 @@ mod session_tests {
             frame(ctx, e);
             let p = BUTTONS.with(|b| {
                 b.borrow().get(label).copied().unwrap_or_else(|| {
-                    panic!("{label} not drawn; drawn: {:?}", b.borrow().keys().collect::<Vec<_>>())
+                    panic!(
+                        "{label} not drawn; drawn: {:?}",
+                        b.borrow().keys().collect::<Vec<_>>()
+                    )
                 })
             });
             ctx.io_mut().add_mouse_pos_event(p);
             frame(ctx, e);
-            ctx.io_mut().add_mouse_button_event(imgui::MouseButton::Left, true);
+            ctx.io_mut()
+                .add_mouse_button_event(imgui::MouseButton::Left, true);
             frame(ctx, e);
-            ctx.io_mut().add_mouse_button_event(imgui::MouseButton::Left, false);
+            ctx.io_mut()
+                .add_mouse_button_event(imgui::MouseButton::Left, false);
             frame(ctx, e);
         };
         assert_eq!(e.mesh_editor.category, Category::Select, "selection first");
@@ -3325,14 +3456,21 @@ mod session_tests {
         assert_eq!(e.mesh_editor.category, Category::Model);
         assert!(BUTTONS.with(|b| !b.borrow().contains_key("Flip faces")));
         click(&mut ctx, &mut e, "Flip face winding");
-        assert_eq!(e.mesh_editor.model_tool, ModelTool::Flip, "tiles pick the tool");
+        assert_eq!(
+            e.mesh_editor.model_tool,
+            ModelTool::Flip,
+            "tiles pick the tool"
+        );
         frame(&mut ctx, &mut e);
         assert!(
             BUTTONS.with(|b| b.borrow().contains_key("Flip faces")),
             "the chosen tool shows its action"
         );
         click(&mut ctx, &mut e, "Edges");
-        assert!(e.mesh_editor.mode == Mode::Edges, "the header switches the element mode");
+        assert!(
+            e.mesh_editor.mode == Mode::Edges,
+            "the header switches the element mode"
+        );
         click(&mut ctx, &mut e, "Done editing");
         assert!(!e.mesh_editor.open, "Done leaves geometry editing");
         drop(ctx);
@@ -3365,14 +3503,19 @@ mod session_tests {
             let p = BUTTONS.with(|b| b.borrow()[label]);
             ctx.io_mut().add_mouse_pos_event(p);
             frame(ctx, e);
-            ctx.io_mut().add_mouse_button_event(imgui::MouseButton::Left, true);
+            ctx.io_mut()
+                .add_mouse_button_event(imgui::MouseButton::Left, true);
             frame(ctx, e);
-            ctx.io_mut().add_mouse_button_event(imgui::MouseButton::Left, false);
+            ctx.io_mut()
+                .add_mouse_button_event(imgui::MouseButton::Left, false);
             frame(ctx, e);
         };
         let rect = banner_rect(ctx.frame(), &e, [0., 0.], [1280., 700.]).unwrap();
         ctx.render();
-        assert!(rect[0][1] > 600., "at the bottom of the Scene view: {rect:?}");
+        assert!(
+            rect[0][1] > 600.,
+            "at the bottom of the Scene view: {rect:?}"
+        );
         assert!(rect[1][0] <= 1280. - 8., "inside the Scene view: {rect:?}");
         // Narrow panels drop the name, then the title, then wrap to two rows,
         // always keeping Done reachable.
@@ -3383,9 +3526,15 @@ mod session_tests {
         ctx.render();
         assert!(wide.title && !wide.two_rows);
         assert!(!medium.name && medium.size[0] <= 640. - 24.);
-        assert!(narrow.two_rows && narrow.size[0] <= 380. - 24. + 0.5, "{narrow:?}");
+        assert!(
+            narrow.two_rows && narrow.size[0] <= 380. - 24. + 0.5,
+            "{narrow:?}"
+        );
         click(&mut ctx, &mut e, "Edges");
-        assert!(e.mesh_editor.mode == Mode::Edges, "mode buttons switch the element mode");
+        assert!(
+            e.mesh_editor.mode == Mode::Edges,
+            "mode buttons switch the element mode"
+        );
         click(&mut ctx, &mut e, "Done (Esc)");
         assert!(!e.mesh_editor.open, "Done leaves geometry editing");
         let (record, target) = (e.mesh_editor.record.clone().unwrap(), e.mesh_editor.target);
@@ -3434,7 +3583,8 @@ mod session_tests {
                 let world_points = points.map(|p| world.point(p));
                 let toward = crate::lighting::sub(eye, world_points[0]);
                 let facing = crate::lighting::dot(mesh::face_normal(world_points), toward) > 0.;
-                let center: [f32; 3] = std::array::from_fn(|c| points.iter().map(|p| p[c]).sum::<f32>() / 4.);
+                let center: [f32; 3] =
+                    std::array::from_fn(|c| points.iter().map(|p| p[c]).sum::<f32>() / 4.);
                 let p = project(center);
                 (f.id, [p[0], p[1]], facing)
             })
@@ -3448,20 +3598,42 @@ mod session_tests {
         let (root, mut e) = editor();
         let (min, max, faces) = blockout_on_screen(&e);
         let facing: BTreeSet<Uuid> = faces.iter().filter(|f| f.2).map(|f| f.0).collect();
-        assert_eq!(facing.len(), 3, "the default view looks at a corner of the box");
+        assert_eq!(
+            facing.len(),
+            3,
+            "the default view looks at a corner of the box"
+        );
 
         let hits = box_hits(&e, min, max, false);
         apply(&mut e, &hits, SelectOp::Replace);
-        assert_eq!(e.mesh_editor.selected, facing, "only the faces the camera sees");
+        assert_eq!(
+            e.mesh_editor.selected, facing,
+            "only the faces the camera sees"
+        );
         boxed(&mut e, min, max, true, SelectOp::Replace);
-        assert_eq!(e.mesh_editor.selected.len(), 6, "Select through takes hidden faces too");
+        assert_eq!(
+            e.mesh_editor.selected.len(),
+            6,
+            "Select through takes hidden faces too"
+        );
         boxed(&mut e, min, max, false, SelectOp::Remove);
-        assert_eq!(e.mesh_editor.selected.len(), 3, "Ctrl removes what the box covers");
+        assert_eq!(
+            e.mesh_editor.selected.len(),
+            3,
+            "Ctrl removes what the box covers"
+        );
         assert!(e.mesh_editor.selected.is_disjoint(&facing));
         boxed(&mut e, min, max, false, SelectOp::Add);
-        assert_eq!(e.mesh_editor.selected.len(), 6, "Shift adds to the selection");
+        assert_eq!(
+            e.mesh_editor.selected.len(),
+            6,
+            "Shift adds to the selection"
+        );
         boxed(&mut e, [0., 0.], [3., 3.], false, SelectOp::Replace);
-        assert!(e.mesh_editor.selected.is_empty(), "an empty box clears the selection");
+        assert!(
+            e.mesh_editor.selected.is_empty(),
+            "an empty box clears the selection"
+        );
 
         // A face counts by its centre: a box around one centre takes that face.
         let (one, center, _) = faces[0];
@@ -3472,7 +3644,11 @@ mod session_tests {
 
         set_mode(&mut e, Mode::Edges);
         boxed(&mut e, min, max, false, SelectOp::Replace);
-        assert_eq!(e.mesh_editor.edges.len(), 9, "the edges of the three visible faces");
+        assert_eq!(
+            e.mesh_editor.edges.len(),
+            9,
+            "the edges of the three visible faces"
+        );
         boxed(&mut e, min, max, true, SelectOp::Replace);
         assert_eq!(e.mesh_editor.edges.len(), 12);
         set_mode(&mut e, Mode::Vertices);
@@ -3483,10 +3659,21 @@ mod session_tests {
 
         // Faces in hidden groups are never selected.
         set_mode(&mut e, Mode::Faces);
-        let groups: Vec<Uuid> = e.mesh_editor.doc.as_ref().unwrap().faces.iter().map(|f| f.group).collect();
+        let groups: Vec<Uuid> = e
+            .mesh_editor
+            .doc
+            .as_ref()
+            .unwrap()
+            .faces
+            .iter()
+            .map(|f| f.group)
+            .collect();
         e.mesh_editor.hidden.extend(groups);
         boxed(&mut e, min, max, true, SelectOp::Replace);
-        assert!(e.mesh_editor.selected.is_empty(), "every face of the box is hidden");
+        assert!(
+            e.mesh_editor.selected.is_empty(),
+            "every face of the box is hidden"
+        );
         drop(e);
         let _ = std::fs::remove_dir_all(root);
     }
@@ -3500,10 +3687,19 @@ mod session_tests {
         let (b, to, _) = faces[1];
         paint(&mut e, from, to, SelectOp::Add, true);
         let selected = &e.mesh_editor.selected;
-        assert!(selected.contains(&a) && selected.contains(&b), "both ends of the stroke");
-        assert!(selected.is_subset(&facing), "only faces the cursor actually crossed");
+        assert!(
+            selected.contains(&a) && selected.contains(&b),
+            "both ends of the stroke"
+        );
+        assert!(
+            selected.is_subset(&facing),
+            "only faces the cursor actually crossed"
+        );
         paint(&mut e, to, to, SelectOp::Remove, true);
-        assert!(!e.mesh_editor.selected.contains(&b), "Ctrl paints the selection away");
+        assert!(
+            !e.mesh_editor.selected.contains(&b),
+            "Ctrl paints the selection away"
+        );
         assert!(e.mesh_editor.selected.contains(&a));
         drop(e);
         let _ = std::fs::remove_dir_all(root);
@@ -3542,7 +3738,8 @@ mod session_tests {
             frame(ctx, e)
         };
         let button = |ctx: &mut imgui::Context, e: &mut Editor, down: bool| {
-            ctx.io_mut().add_mouse_button_event(imgui::MouseButton::Left, down);
+            ctx.io_mut()
+                .add_mouse_button_event(imgui::MouseButton::Left, down);
             frame(ctx, e)
         };
 
@@ -3552,8 +3749,14 @@ mod session_tests {
         assert!(!idle_owned, "a press is still a click");
         let (owned, boxed_vertices) = mouse(&mut ctx, &mut e, max);
         assert!(owned && boxing(&e), "moving turns the press into a box");
-        assert!(boxed_vertices > idle_vertices, "the box is drawn over the Scene view");
-        assert!(button(&mut ctx, &mut e, false).0, "the release is not also a click");
+        assert!(
+            boxed_vertices > idle_vertices,
+            "the box is drawn over the Scene view"
+        );
+        assert!(
+            button(&mut ctx, &mut e, false).0,
+            "the release is not also a click"
+        );
         assert_eq!(e.mesh_editor.selected, facing);
         assert!(!boxing(&e));
 
@@ -3568,7 +3771,10 @@ mod session_tests {
         frame(&mut ctx, &mut e);
         assert!(e.mesh_editor.open, "Escape cancels the drag first");
         assert!(button(&mut ctx, &mut e, false).0);
-        assert!(e.mesh_editor.selected.is_empty(), "a cancelled box selects nothing");
+        assert!(
+            e.mesh_editor.selected.is_empty(),
+            "a cancelled box selects nothing"
+        );
 
         // Shift adds a box to the selection.
         let (one, center, _) = faces[0];
@@ -3582,7 +3788,11 @@ mod session_tests {
         button(&mut ctx, &mut e, false);
         ctx.io_mut().add_key_event(imgui::Key::ModShift, false);
         frame(&mut ctx, &mut e);
-        assert_eq!(e.mesh_editor.selected.len(), 6, "Select through reaches {hidden}");
+        assert_eq!(
+            e.mesh_editor.selected.len(),
+            6,
+            "Select through reaches {hidden}"
+        );
         e.mesh_editor.select_occluded = false;
 
         // Moving less than the drag distance keeps a click a click.
@@ -3590,7 +3800,11 @@ mod session_tests {
         button(&mut ctx, &mut e, true);
         assert!(!mouse(&mut ctx, &mut e, [center[0] + 2., center[1]]).0);
         assert!(!button(&mut ctx, &mut e, false).0);
-        assert_eq!(e.mesh_editor.selected.len(), 6, "clicks are the Scene view's to handle");
+        assert_eq!(
+            e.mesh_editor.selected.len(),
+            6,
+            "clicks are the Scene view's to handle"
+        );
 
         // Paint: a plain stroke starts a new selection along its path.
         e.mesh_editor.drag_select = DragSelect::Paint;
@@ -3602,7 +3816,10 @@ mod session_tests {
         button(&mut ctx, &mut e, false);
         let selected = &e.mesh_editor.selected;
         assert!(selected.contains(&one) && selected.contains(&other));
-        assert!(selected.is_subset(&facing), "the old selection was replaced");
+        assert!(
+            selected.is_subset(&facing),
+            "the old selection was replaced"
+        );
         drop(ctx);
         drop(e);
         let _ = std::fs::remove_dir_all(root);
