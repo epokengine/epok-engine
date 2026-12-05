@@ -43,12 +43,50 @@ class DependencySetup(unittest.TestCase):
     def write_manifest(self):
         (self.root / "tools/dependencies.json").write_text(json.dumps(self.manifest))
 
-    def run_setup(self, *args):
+    def run_setup(self, *args, dependency="psxavenc"):
         return subprocess.run([
             "powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-            "-File", str(self.root / "tools/setup.ps1"), "-Dependency", "psxavenc", *args,
-        ], capture_output=True, text=True, timeout=30,
+            "-File", str(self.root / "tools/setup.ps1"), "-Dependency", dependency, *args,
+        ], capture_output=True, text=True, timeout=60,
             creationflags=subprocess.CREATE_NO_WINDOW)
+
+    def test_tool_home_receives_packages_and_leaves_the_installation_alone(self):
+        # An installed editor passes a tool home in the user's data folder. Its
+        # own folder, holding tools/setup.ps1, can be read-only.
+        home = self.root / "user data/Epok"
+        (home / ".tools").mkdir(parents=True)
+        shutil.move(self.archive, home / ".tools/psxavenc.zip")
+        result = self.run_setup("-ToolHome", str(home))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((home / ".tools/psxavenc/bin/support.dll").read_bytes(), b"fixture companion")
+        self.assertEqual(sorted(p.name for p in (self.root / ".tools").iterdir()), [])
+        self.assertFalse((home / "must-not-touch-sdk").exists())
+        self.assertEqual((self.root / "Local.epokconfig").read_text(), "psxavenc: custom/location.exe\n")
+
+    def test_tool_home_outside_a_checkout_clones_the_pinned_sdk(self):
+        source = self.root / "nugget-source"
+        files = ["common.mk", "psyqo/psyqo.mk", "third_party/EASTL/include/EASTL/array.h",
+                 "third_party/EABase/include/Common/EABase/eabase.h", "third_party/psxlua/src/lparser.c"]
+        for name in files:
+            (source / name).parent.mkdir(parents=True, exist_ok=True)
+            (source / name).write_text("fixture\n")
+        git = ["git", "-C", str(source), "-c", "user.name=Epok", "-c", "user.email=epok@example.invalid"]
+        for command in (["init", "-q"], ["add", "."], ["commit", "-q", "-m", "SDK fixture"]):
+            subprocess.run(git + command, check=True, capture_output=True)
+        revision = subprocess.run(git + ["rev-parse", "HEAD"], check=True, capture_output=True,
+                                  text=True).stdout.strip()
+        self.manifest["nugget"] = {"url": source.as_uri(), "path": "third_party/nugget", "revision": revision}
+        self.write_manifest()
+        home = self.root / "user data/Epok"
+        result = self.run_setup("-ToolHome", str(home), dependency="nugget")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        sdk = home / "third_party/nugget"
+        self.assertTrue(all((sdk / name).is_file() for name in files))
+        head = subprocess.run(["git", "-C", str(sdk), "rev-parse", "HEAD"], check=True,
+                              capture_output=True, text=True).stdout.strip()
+        self.assertEqual(head, revision)
+        self.assertFalse((self.root / "third_party").exists())
+        self.assertFalse((home / ".tools/psxavenc").exists())
 
     def test_selected_package_repairs_companions_and_preserves_custom_files(self):
         result = self.run_setup()

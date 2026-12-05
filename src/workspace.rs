@@ -706,6 +706,59 @@ pub fn editor_home() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+/// Distribution metadata beside `Editor.epokconfig`. A checkout or the
+/// portable ZIP has none. An installed package ships one, because its own
+/// folder can be read-only: an AppImage, a system package or a signed app.
+pub const DISTRIBUTION: &str = "Distribution.epokconfig";
+
+/// Where an installation keeps the PSX tools that setup installs for it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ToolStorage {
+    /// Beside the editor, as a checkout and the portable ZIP always have.
+    #[default]
+    Installation,
+    /// The same layout inside this user's data folder ([`user_data`]).
+    User,
+}
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Distribution {
+    pub tool_storage: ToolStorage,
+}
+
+/// Read an installation's marker. A missing marker is a portable
+/// installation; a malformed one is an error, never a silent choice of
+/// either location.
+pub fn distribution(home: &Path) -> Result<Distribution, String> {
+    let path = home.join(DISTRIBUTION);
+    let bytes = match fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(Distribution::default());
+        }
+        Err(error) => return Err(format!("Distribution {}: {error}", path.display())),
+    };
+    crate::document::from_slice(&bytes).map_err(|e| format!("Distribution {}: {e}", path.display()))
+}
+
+/// The folder that owns this machine's PSX tools: `.tools/`, the Nugget SDK
+/// when setup has to fetch it, `Local.epokconfig`, and the installer's logs,
+/// lock and configuration backup under `.epok/dependencies/`. Relative tool
+/// paths in `Editor.epokconfig` resolve from here, so both locations use the
+/// same layout. Installation resources such as `runtime/` and the setup
+/// scripts stay in [`editor_home`].
+pub fn tool_home() -> Result<PathBuf, String> {
+    tool_home_in(&editor_home(), user_data())
+}
+fn tool_home_in(home: &Path, user: PathBuf) -> Result<PathBuf, String> {
+    Ok(match distribution(home)?.tool_storage {
+        ToolStorage::Installation => home.to_path_buf(),
+        ToolStorage::User => user,
+    })
+}
+
 #[cfg(not(test))]
 pub fn user_data() -> PathBuf {
     std::env::var_os("LOCALAPPDATA")
@@ -1142,5 +1195,25 @@ pub(crate) mod tests {
         update_recent(&registry, &descriptor, Some("Game")).unwrap();
         assert_eq!(read_recent(&registry).unwrap().len(), 1);
         fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn distribution_marker_chooses_where_tools_are_installed() {
+        let home = temp("distribution");
+        let user = temp("distribution-user");
+        fs::create_dir_all(&home).unwrap();
+        // A checkout and the portable ZIP ship no marker and keep their tools.
+        assert_eq!(tool_home_in(&home, user.clone()).unwrap(), home);
+        fs::write(home.join(DISTRIBUTION), "tool_storage: user\n").unwrap();
+        assert_eq!(tool_home_in(&home, user.clone()).unwrap(), user);
+        fs::write(home.join(DISTRIBUTION), "tool_storage: installation\n").unwrap();
+        assert_eq!(tool_home_in(&home, user.clone()).unwrap(), home);
+        // A packaging mistake is reported instead of picking a location.
+        for broken in ["tool_storage: elsewhere\n", "tools: user\n", "[\n"] {
+            fs::write(home.join(DISTRIBUTION), broken).unwrap();
+            let error = tool_home_in(&home, user.clone()).unwrap_err();
+            assert!(error.contains(DISTRIBUTION), "{broken}: {error}");
+        }
+        assert!(!user.exists());
+        fs::remove_dir_all(home).unwrap();
     }
 }

@@ -242,6 +242,8 @@ fn inspect(tool: Tool, config: &Config) -> Result<String, String> {
 struct Install {
     child: Child,
     log: PathBuf,
+    /// The tool home this installation writes into.
+    tools: PathBuf,
     total_checks: usize,
     _lock: fs::File,
 }
@@ -281,7 +283,14 @@ impl State {
     pub fn new(root: &Path) -> Self {
         let loaded = Config::editable(root);
         let error = loaded.as_ref().err().cloned();
-        let (owner, draft) = loaded.unwrap_or_else(|_| (Config::owner(root), Config::default()));
+        // Saving is refused while there is an error, so the fallback owner is
+        // only displayed.
+        let (owner, draft) = loaded.unwrap_or_else(|_| {
+            (
+                Config::owner(root).unwrap_or_else(|_| root.into()),
+                Config::default(),
+            )
+        });
         let mut state = Self {
             #[cfg(test)]
             warning_button: [0.; 2],
@@ -356,7 +365,10 @@ impl State {
         }
         #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
         {
+            // The setup scripts are installation resources; what they install,
+            // and the log, lock and configuration they write, go to the tool home.
             let home = crate::workspace::editor_home();
+            let tools = crate::workspace::tool_home()?;
             #[cfg(windows)]
             let (program, script, arguments): (&str, PathBuf, Vec<String>) = (
                 "powershell.exe",
@@ -381,7 +393,7 @@ impl State {
                     script.display()
                 ));
             }
-            let folder = home.join(".epok/dependencies");
+            let folder = tools.join(".epok/dependencies");
             fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
             let lock = fs::OpenOptions::new()
                 .create(true)
@@ -390,9 +402,8 @@ impl State {
                 .write(true)
                 .open(folder.join("install.lock"))
                 .map_err(|e| e.to_string())?;
-            lock.try_lock().map_err(|e| {
-                format!("Another dependency installer is using this installation: {e}")
-            })?;
+            lock.try_lock()
+                .map_err(|e| format!("Another dependency installer is using these tools: {e}"))?;
             let log = folder.join(format!("install-all-{}.log", uuid::Uuid::new_v4()));
             let file = fs::File::create(&log).map_err(|e| e.to_string())?;
             let mut command = Command::new(program);
@@ -400,13 +411,14 @@ impl State {
                 .args(arguments)
                 .arg(script)
                 .args(if cfg!(windows) {
-                    vec!["-Repair"]
+                    vec!["-Repair", "-ToolHome"]
                 } else {
                     // Linux and macOS setup are host-wide. On macOS, Homebrew
                     // owns the compiler and several tools share build inputs.
-                    vec!["--repair"]
+                    vec!["--repair", "--tool-home"]
                 })
-                .current_dir(&home)
+                .arg(&tools)
+                .current_dir(&tools)
                 .stdin(Stdio::null())
                 .stdout(file.try_clone().map_err(|e| e.to_string())?)
                 .stderr(file);
@@ -415,6 +427,7 @@ impl State {
             self.installer = Some(Install {
                 child,
                 log,
+                tools,
                 total_checks: TOOLS.len(),
                 _lock: lock,
             });
@@ -434,7 +447,7 @@ impl State {
         };
         let result = install.child.try_wait();
         #[cfg(target_os = "macos")]
-        let reloaded = if self.owner == crate::workspace::editor_home() {
+        let reloaded = if self.owner == install.tools {
             // First-time setup saves its paths before installing the tools.
             // Use those paths for progress and keep them visible after a failure.
             Config::editable(&self.owner).map(|(_, draft)| {
@@ -463,7 +476,7 @@ impl State {
                 }
                 #[cfg(not(target_os = "macos"))]
                 {
-                    stage_bundled(&mut self.draft, &crate::workspace::editor_home());
+                    stage_bundled(&mut self.draft, &install.tools);
                     self.check();
                     format!(
                         "All bundled dependencies are installed. Apply to use the new paths. Log: {}",
@@ -516,12 +529,19 @@ impl State {
     /// The tool list itself. Both hosts draw it inline in their own layout --
     /// the editor inside Preferences, the Hub inside its content pane -- so
     /// neither of them owns a window this page has to live in.
+    /// Where bundled tools are installed for this editor. A malformed
+    /// distribution marker is shown instead of picking a location.
+    fn bundled_home(&mut self) -> Option<PathBuf> {
+        crate::workspace::tool_home()
+            .map_err(|error| self.message = error)
+            .ok()
+    }
     pub fn page(&mut self, ui: &imgui::Ui, blocked: bool) {
         ui.text_wrapped(format!(
             "Configuration: {}",
             self.owner.join("Local.epokconfig").display()
         ));
-        ui.text_wrapped("Paths are local to this installation, or this project when it has a Local.epokconfig. Relative paths use the folder above. Executable names use PATH. Apply saves without restarting.");
+        ui.text_wrapped("Paths are local to this computer's Epok tools, or this project when it has a Local.epokconfig. Relative paths use the folder above. Executable names use PATH. Apply saves without restarting.");
         ui.text_disabled("Checks locate files; tool compatibility is validated when building.");
         if !self.message.is_empty() {
             ui.text_wrapped(&self.message);
@@ -539,9 +559,12 @@ impl State {
             if ui.button("Reload saved paths") {
                 reload = true;
             }
-            if (cfg!(windows) || cfg!(target_os = "linux")) && ui.button("Use bundled paths") {
+            if (cfg!(windows) || cfg!(target_os = "linux"))
+                && ui.button("Use bundled paths")
+                && let Some(tools) = self.bundled_home()
+            {
                 for tool in TOOLS {
-                    *tool.value(&mut self.draft) = tool.bundled(&crate::workspace::editor_home());
+                    *tool.value(&mut self.draft) = tool.bundled(&tools);
                 }
                 self.check();
                 self.message = "Bundled paths selected. Apply to save.".into();
@@ -595,12 +618,17 @@ impl State {
                     }
                 }
                 ui.same_line();
-                if ui.small_button("Use bundled path") {
-                    *tool.value(&mut self.draft) = tool.bundled(&crate::workspace::editor_home());
+                if ui.small_button("Use bundled path")
+                    && let Some(tools) = self.bundled_home()
+                {
+                    *tool.value(&mut self.draft) = tool.bundled(&tools);
                     self.check();
                 }
-            } else if cfg!(target_os = "linux") && ui.small_button("Use bundled path") {
-                *tool.value(&mut self.draft) = tool.bundled(&crate::workspace::editor_home());
+            } else if cfg!(target_os = "linux")
+                && ui.small_button("Use bundled path")
+                && let Some(tools) = self.bundled_home()
+            {
+                *tool.value(&mut self.draft) = tool.bundled(&tools);
                 self.check();
             }
         }
@@ -608,7 +636,7 @@ impl State {
         if cfg!(windows) || cfg!(target_os = "linux") {
             ui.text_wrapped("Install / Repair runs the complete verified setup once, so package installations cannot overlap. Custom paths are kept until you Apply. Nugget uses the pinned SDK revision.");
         } else if cfg!(target_os = "macos") {
-            ui.text_wrapped("Install / Repair runs the complete macOS setup once, with live output below. It repairs the shared Homebrew and local tools together, and downloads PCSX-Redux into this Epok installation when needed.");
+            ui.text_wrapped("Install / Repair runs the complete macOS setup once, with live output below. It repairs the shared Homebrew and local tools together, and downloads PCSX-Redux into the Epok tools folder when needed.");
         } else {
             ui.text_wrapped(
                 "Automatic package downloads are currently available on Windows, macOS and Linux.",

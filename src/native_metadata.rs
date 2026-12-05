@@ -150,11 +150,7 @@ fn watched_paths<'a>(keys: impl Iterator<Item = &'a String>) -> Vec<PathBuf> {
         .collect();
     // Host configuration participates in the project fingerprint but lives
     // outside its folder. Include absent files to catch creation/replacement.
-    let home = crate::workspace::editor_home();
-    paths.extend([
-        home.join("Editor.epokconfig"),
-        home.join("Local.epokconfig"),
-    ]);
+    paths.extend(crate::project::Config::machine_files());
     paths
 }
 

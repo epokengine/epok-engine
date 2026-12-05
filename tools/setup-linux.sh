@@ -8,6 +8,7 @@ set -euo pipefail
 
 repair=false
 dependency=""
+home=""
 while (($#)); do
     case "$1" in
         --repair) repair=true ;;
@@ -16,23 +17,38 @@ while (($#)); do
             dependency=${1:-}
             [[ -n "$dependency" ]] || { echo "--dependency needs a package name." >&2; exit 2; }
             ;;
-        *) echo "Usage: $0 [--repair] [--dependency mips|redux|psxavenc|mkpsxiso|libclang|nugget]" >&2; exit 2 ;;
+        # The folder that receives .tools, Local.epokconfig and, outside a
+        # checkout, the Nugget SDK. The editor passes its tool home.
+        --tool-home)
+            shift
+            home=${1:-}
+            [[ -n "$home" ]] || { echo "--tool-home needs a directory." >&2; exit 2; }
+            ;;
+        *) echo "Usage: $0 [--repair] [--tool-home DIRECTORY] [--dependency mips|redux|psxavenc|mkpsxiso|libclang|nugget]" >&2; exit 2 ;;
     esac
     shift
 done
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-tools="$root/.tools/linux"
+mkdir -p "${home:=$root}"
+home="$(cd "$home" && pwd)"
+tools="$home/.tools/linux"
 archives="$tools/archives"
-sdk="$root/third_party/nugget"
-sdk_revision="c702235f366fb1cd8c18e0a5a5392e0acae8a079"
-psxlua="$root/third_party/nugget/third_party/psxlua"
+sdk="$home/third_party/nugget"
+psxlua="$sdk/third_party/psxlua"
 psxlua_revision="abed030e686b4e34987851bd0a028c93b1f73967"
 
 require() {
     command -v "$1" >/dev/null 2>&1 || { echo "Missing required command: $1" >&2; exit 1; }
 }
 for command in bash curl git make g++ tar xz bzip2 python3 sha256sum; do require "$command"; done
+# The same manifest pins Nugget for every host.
+nugget_field() {
+    python3 -c 'import json, sys; print(json.load(sys.stdin)["nugget"][sys.argv[1]])' "$1" \
+        < "$root/tools/dependencies.json"
+}
+sdk_revision="$(nugget_field revision)"
+sdk_url="$(nugget_field url)"
 mkdir -p "$archives"
 
 selected() {
@@ -109,8 +125,16 @@ PY
 }
 
 install_nugget() {
-    if [[ -d "$root/.git" && ! -e "$sdk/.git" ]]; then
-        git -C "$root" -c submodule.recurse=false submodule update --init -- third_party/nugget
+    # A checkout initializes its submodule. A tool home outside a checkout, such
+    # as an installed editor's user data folder, receives a pinned clone instead.
+    if [[ -e "$home/.git" ]]; then
+        if [[ ! -e "$sdk/.git" ]]; then
+            git -C "$home" -c submodule.recurse=false submodule update --init -- third_party/nugget
+        fi
+    elif [[ ! -e "$sdk" || -z "$(ls -A "$sdk")" ]]; then
+        git clone --no-checkout --depth 1 "$sdk_url" "$sdk"
+        git -C "$sdk" fetch --depth 1 origin "$sdk_revision"
+        git -C "$sdk" -c submodule.recurse=false checkout --detach "$sdk_revision"
     fi
     [[ -e "$sdk/.git" ]] || { echo "Nugget is missing; initialize third_party/nugget first." >&2; exit 1; }
     [[ "$(git -C "$sdk" rev-parse HEAD)" == "$sdk_revision" ]] || {
@@ -214,7 +238,8 @@ if selected libclang; then
 fi
 
 if [[ -z "$dependency" ]]; then
-    cat > "$root/Local.epokconfig" <<'EOF'
+    # Relative paths resolve from the folder holding this file.
+    cat > "$home/Local.epokconfig" <<'EOF'
 make: make
 toolchain_bin: .tools/linux/mips/bin
 nugget: third_party/nugget

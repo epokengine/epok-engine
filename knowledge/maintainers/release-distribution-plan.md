@@ -37,7 +37,7 @@ The implementation has advanced since the first assessment:
 | Code editor | Monaco is integrated; generated assets are tracked and embedded. Language servers and WebView profiles already use user data | WebView dependencies are part of the normal product; preserve the existing user storage split |
 | Native Play and HUD simulation | [hud_simulation.rs](../../src/hud_simulation.rs) compiles project runners with MSVC on Windows or `CXX`/`c++` elsewhere | A host C++ compiler is an end-user prerequisite for these features, separately from the MIPS compiler |
 | Templates and game helpers | The working tree has six templates, dialogue and shared character/world helpers, plus project-owned template installation records | Expand acceptance to the supported language combinations and preserve project identities during upgrades |
-| Application data | [workspace.rs](../../src/workspace.rs) already provides a user profile, while PSX dependency setup still writes below the editor installation | Finish this separation instead of migrating all preferences and tools indiscriminately |
+| Application data | [workspace.rs](../../src/workspace.rs) provides a user profile. A `Distribution.epokconfig` marker moves PSX dependency setup there; without it, setup still writes below the editor installation | Ship the marker in every installed package; keep the portable layout unmarked |
 | Installer and local release tooling | Packaging/publication still lives in YAML; the macOS script builds an ad hoc signed application | Shared release commands, Windows installer, notarized DMG and Linux package remain pending |
 
 There is already a [macOS application bundler](../../tools/package-macos-app.sh),
@@ -92,15 +92,23 @@ Implement the transition through these six increments:
    with a migration from the old path. Retain project-owned caches and settings
    under the project.
 
-   Separate installation resources from the mutable owner used by
-   [`Config`](../../src/project.rs) and
+   **Done (December 2026):** installation resources are separate from the
+   mutable owner used by [`Config`](../../src/project.rs) and
    [dependency installation](../../src/dependencies.rs). Without a project
-   override, the owner is still `editor_home()`: setup uses its `.tools/`,
-   `Local.epokconfig` and `.epok/dependencies` for downloads, configuration, logs
-   and locks. Move these mutable responsibilities to user storage, while
-   preserving explicit project overrides and portable behavior. Define the
-   installed/portable choice through distribution metadata or a marker, not
-   through a failed write followed by an implicit change of mode.
+   override, the owner is `workspace::tool_home()`. A checkout and the portable
+   ZIP have no marker, so it is still `editor_home()`. An installed package ships
+   `Distribution.epokconfig` with `tool_storage: user`, and the owner becomes
+   `user_data()` with the same layout: `.tools/`, `third_party/nugget`,
+   `Local.epokconfig` and `.epok/dependencies` for logs, the lock and the backup.
+   Without its own `Local.epokconfig`, the shipped `Editor.epokconfig` applies and
+   its relative paths resolve from the tool home. A malformed marker fails
+   configuration loading instead of choosing a folder. Install / Repair passes
+   the tool home to `setup.ps1 -ToolHome`, `setup-linux.sh --tool-home` and
+   `setup-macos.sh --tool-home`, and all three clone Nugget at its pinned revision
+   into a tool home that is not a checkout. Serial components follow the tool home
+   in installed mode. Remaining for this step: package builds must ship the marker,
+   macOS still uses `~/.local/share/Epok` rather than Application Support, and the
+   space-in-path constraint below now also applies to user profile paths.
 
    Installed builds must resolve resources from their installed layout without
    relying on the builder's `CARGO_MANIFEST_DIR`, shell working directory or

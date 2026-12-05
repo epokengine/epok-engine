@@ -13,6 +13,7 @@ The PSX runtime consumes generated C++ and binary data; it does not parse YAML.
 | Additional map registry | `ProjectSettings/Maps.epoksettings` |
 | Lua class identity registry | `ProjectSettings/LuaClasses.epoksettings` |
 | Editor tool configuration | `Editor.epokconfig` |
+| Installed-package marker (tool storage) | `Distribution.epokconfig` beside `Editor.epokconfig` |
 | Machine/project tool override | `Local.epokconfig` |
 | User preferences | `Editor.epokprefs`, `RecentProjects.epokprefs` |
 | Local project state | `UserSettings/SceneView.epokprefs`, `ImportState.epokprefs`, `Breakpoints.epokprefs` |

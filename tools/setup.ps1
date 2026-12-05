@@ -5,6 +5,9 @@ param(
     [switch]$Repair,
     [switch]$RegisterProjectFiles,
     [string]$EditorPath = '',
+    # The folder that receives .tools and, outside a checkout, the Nugget SDK.
+    # The editor passes its tool home; the default is the folder holding tools/.
+    [string]$ToolHome = '',
     # The editor installs one package without touching unrelated tools or SDK work.
     [ValidateSet('', 'mips', 'redux', 'psxavenc', 'mkpsxiso', 'libclang', 'nugget', 'serial')]
     [string]$Dependency = ''
@@ -15,7 +18,9 @@ $ProgressPreference = 'SilentlyContinue'
 if ($env:OS -ne 'Windows_NT') { throw 'This setup script supports Windows only.' }
 
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$toolsRoot = Join-Path $projectRoot '.tools'
+if (-not $ToolHome) { $ToolHome = $projectRoot }
+$ToolHome = [IO.Path]::GetFullPath($ToolHome).TrimEnd([IO.Path]::DirectorySeparatorChar)
+$toolsRoot = Join-Path $ToolHome '.tools'
 $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'dependencies.json') -Raw | ConvertFrom-Json
 if ($manifest.schema_version -ne 1) { throw 'Unsupported dependency manifest version.' }
 New-Item -ItemType Directory -Force -Path $toolsRoot | Out-Null
@@ -113,15 +118,17 @@ function Install-Archive($dependency) {
 if (-not $Dependency -or $Dependency -eq 'nugget') {
 Get-Command git -ErrorAction Stop | Out-Null
 $sdk = $manifest.nugget
-$sdkPath = Join-Path $projectRoot $sdk.path
-if (Test-Path -LiteralPath (Join-Path $projectRoot '.git')) {
-    $gitlink = & git -C $projectRoot ls-files --stage -- $sdk.path
+$sdkPath = Join-Path $ToolHome $sdk.path
+# A checkout initializes its submodule. A tool home outside a checkout, such
+# as an installed editor's user data folder, receives a pinned clone instead.
+if (Test-Path -LiteralPath (Join-Path $ToolHome '.git')) {
+    $gitlink = & git -C $ToolHome ls-files --stage -- $sdk.path
     if ($LASTEXITCODE -ne 0 -or $gitlink -notmatch '^160000 ([0-9a-f]{40}) 0\s') {
         throw 'Nugget must be registered as a submodule in this checkout.'
     }
     if ($Matches[1] -ne $sdk.revision) { throw 'Nugget gitlink and tools/dependencies.json disagree.' }
     if (-not (Test-Path -LiteralPath (Join-Path $sdkPath '.git'))) {
-        & git -C $projectRoot -c submodule.recurse=false submodule update --init -- $sdk.path
+        & git -C $ToolHome -c submodule.recurse=false submodule update --init -- $sdk.path
         if ($LASTEXITCODE -ne 0) { throw 'Nugget submodule initialization failed.' }
     }
 }

@@ -119,6 +119,27 @@ A failed build does not launch an older executable. Changes made to C++ during P
 
 The checked-in `Editor.epokconfig` points to the portable tools. To use machine-specific paths, copy it to `Local.epokconfig` and edit the copy. That file is ignored by Git.
 
+A checkout and the portable ZIP keep their tools beside the editor, in `.tools/`.
+An installed package can have a read-only folder, so it ships a
+`Distribution.epokconfig` beside `Editor.epokconfig`:
+
+```yaml
+tool_storage: user
+```
+
+The editor then installs its tools in your user data folder instead. On Windows
+this is `%LOCALAPPDATA%\Epok`; elsewhere it is `$XDG_DATA_HOME/Epok`, or
+`~/.local/share/Epok` when that variable is not set. The layout matches a
+portable installation, with `.tools/`, the Nugget SDK under `third_party/nugget`,
+`Local.epokconfig` and the installer's logs under `.epok/dependencies/`. Outside a
+checkout, setup clones Nugget at its pinned revision. An unreadable or unknown
+marker is reported as an error; Epok does not fall back to either folder.
+
+The setup scripts take the same folder as an argument: `-ToolHome` for
+`tools/setup.ps1` and `--tool-home` for `tools/setup-linux.sh` and
+`tools/setup-macos.sh`. **Install / Repair** passes it for you. Without it, they
+install beside the scripts as before.
+
 The Hub and editor check dependency paths at startup and warn about missing tools,
 showing which features need them. Open **Dependencies** in the Hub or
 **Edit > Editor Preferences > Dependencies** to inspect the results, edit paths,
@@ -131,8 +152,8 @@ installation or project `Local.epokconfig`; changes apply to subsequent builds a
 imports without restarting. The first replaced local configuration is backed up
 under `.epok/dependencies/Local.epokconfig.bak`.
 
-On Windows and Linux, **Use bundled paths** selects tools in the current editor
-installation and repairs stale path settings after moving a checkout.
+On Windows and Linux, **Use bundled paths** selects the tools this editor
+installs and repairs stale path settings after moving a checkout.
 On macOS, **Install / Repair** runs the supported host setup, which repairs the
 shared Homebrew and local tools together and downloads PCSX-Redux into the local
 Epok tools folder when needed. Windows and Linux downloads verify the
@@ -164,7 +185,7 @@ The local file **replaces** the editor installation configuration; the two JSON 
 | `web_port` | Emulator HTTP port, normally 8077 |
 | `auto_build` | Fallback; the game manifest owns the initial Auto compile setting |
 
-Relative paths resolve from the editor installation. An optional game-local `Local.epokconfig` instead resolves its overrides from that game folder. Executable names without separators can be resolved through PATH. Port 8077 must be available; Epok refuses to control a pre-existing emulator session.
+Relative paths resolve from the folder that holds the tools: the editor installation, or the user data folder for an installed package. An optional game-local `Local.epokconfig` instead resolves its overrides from that game folder. Executable names without separators can be resolved through PATH. Port 8077 must be available; Epok refuses to control a pre-existing emulator session.
 
 Start without arguments to create/open projects, or use `--project <directory>`. Games contain assets and a root `.epokproject` YAML descriptor; runtime and tools stay with the editor. See [Projects](projects.md) for command-line creation, project versioning and portability.
 

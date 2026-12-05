@@ -2,18 +2,20 @@
 """Prepare the verified offline serial payload when assembling an Epok distribution.
 
 The editor can download the same payload itself; end users never need Python.
-Keep .tools/serial-bundle alongside the editor's tools/ and runtime/ folders.
+Keep .tools/serial-bundle alongside the editor's tools/ and runtime/ folders,
+or pass another destination, such as an installed editor's tool home.
 """
 import hashlib
 import json
 from pathlib import Path
+import sys
 import urllib.request
 
 
 def main():
     root = Path(__file__).resolve().parent.parent
     manifest = json.loads((root / "tools/serial-dependency.json").read_text())
-    destination = root / ".tools/serial-bundle"
+    destination = Path(sys.argv[1]) if len(sys.argv) > 1 else root / ".tools/serial-bundle"
     destination.mkdir(parents=True, exist_ok=True)
     for entry in manifest["files"]:
         name = entry["name"]

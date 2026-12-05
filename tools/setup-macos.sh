@@ -6,16 +6,28 @@ set -euo pipefail
 [[ "$(uname -m)" == arm64 ]] || { echo "macOS setup supports Apple Silicon (arm64) only." >&2; exit 1; }
 
 repair=false
-case ${1:-} in
-    "") ;;
-    --repair) repair=true ;;
-    *) echo "Usage: $0 [--repair]" >&2; exit 2 ;;
-esac
+home=""
+while (($#)); do
+    case "$1" in
+        --repair) repair=true ;;
+        # The folder that receives .tools, Local.epokconfig and, outside a
+        # checkout, the Nugget SDK. The editor passes its tool home.
+        --tool-home)
+            shift
+            home=${1:-}
+            [[ -n "$home" ]] || { echo "--tool-home needs a directory." >&2; exit 2; }
+            ;;
+        *) echo "Usage: $0 [--repair] [--tool-home DIRECTORY]" >&2; exit 2 ;;
+    esac
+    shift
+done
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+mkdir -p "${home:=$root}"
+home="$(cd "$home" && pwd)"
 # shellcheck source=tools/macos-dependencies.sh
 source "$root/tools/macos-dependencies.sh"
-tools="$root/$macos_tools"
+tools="$home/$macos_tools"
 
 # Finder starts the editor with a system PATH. Use Apple Silicon Homebrew
 # there as well as in shells that already have their own Homebrew on PATH.
@@ -38,17 +50,18 @@ xcrun --find clang >/dev/null
 sdk_revision="$(nugget_revision "$root")"
 toolchain_bin="$(macos_toolchain_bin)"
 emulator="$(
-    redux_executable "$root/$macos_redux_app" || redux_executable /Applications/PCSX-Redux.app || true
+    redux_executable "$home/$macos_redux_app" || redux_executable /Applications/PCSX-Redux.app || true
 )"
-emulator="${emulator#"$root/"}"
-config="$root/Local.epokconfig"
+emulator="${emulator#"$home/"}"
+# Relative paths resolve from the folder holding this file.
+config="$home/Local.epokconfig"
 if [[ ! -e "$config" ]]; then
     # These paths become usable as each tool is installed, including on a
     # partial first run. Keep any existing configuration until the tools are ready.
     write_macos_config "$config" "$toolchain_bin" "${emulator:-$macos_redux_app/Contents/MacOS/PCSX-Redux}"
 fi
 
-prepare_nugget "$root" "$sdk_revision"
+prepare_nugget "$home" "$sdk_revision" "$(nugget_url "$root")"
 
 # NOTPSXSerial's managed executable needs Mono on macOS. The editor also checks
 # this at first Serial Play and installs it through an existing Homebrew setup.
@@ -139,7 +152,7 @@ print(path, sha3)
 ')"
     read -r asset sha3 <<< "$metadata"
 
-    local destination="$root/$macos_redux_app" work mountpoint mounted=false
+    local destination="$home/$macos_redux_app" work mountpoint mounted=false
     mkdir -p "$(dirname "$destination")"
     work="$(mktemp -d "$(dirname "$destination")/.install.XXXXXX")"
     mountpoint="$work/mount"
@@ -183,8 +196,8 @@ PY
 # remain comparable across runs of the same installation.
 if [[ -z "$emulator" ]]; then
     install_redux
-    emulator="$(redux_executable "$root/$macos_redux_app")"
-    emulator="${emulator#"$root/"}"
+    emulator="$(redux_executable "$home/$macos_redux_app")"
+    emulator="${emulator#"$home/"}"
 fi
 
 # C++ script reflection accepts only the pinned libclang 18.1.1, so the one
@@ -192,7 +205,7 @@ fi
 # rejects any other version. The pinned wheel is the same one the other hosts
 # use, verified by hash and extracted as an archive.
 libclang_dir="$tools/libclang"
-if [[ ! -f "$root/$macos_libclang/libclang.dylib" || $repair == true ]]; then
+if [[ ! -f "$home/$macos_libclang/libclang.dylib" || $repair == true ]]; then
     echo "Downloading pinned libclang 18.1.1 for macOS Apple Silicon..."
     libclang_temp="$(mktemp -d "${TMPDIR:-/tmp}/epok-libclang.XXXXXX")"
     wheel="$libclang_temp/libclang-18.1.1-py2.py3-none-macosx_11_0_arm64.whl"
@@ -209,12 +222,12 @@ if [[ ! -f "$root/$macos_libclang/libclang.dylib" || $repair == true ]]; then
     ditto -x -k "$wheel" "$libclang_dir"
     rm -rf "$libclang_temp"
 fi
-[[ -f "$root/$macos_libclang/libclang.dylib" ]] || {
+[[ -f "$home/$macos_libclang/libclang.dylib" ]] || {
     echo "Could not locate the pinned libclang.dylib for C++ script reflection." >&2
     exit 1
 }
 
 write_macos_config "$config" "$toolchain_bin" "$emulator"
 # Include the same verified offline payload used by Windows distributions.
-python3 "$root/tools/bundle-serial.py"
+python3 "$root/tools/bundle-serial.py" "$home/.tools/serial-bundle"
 echo "Ready. Run make run or ./tools/run-macos.sh, then Play."

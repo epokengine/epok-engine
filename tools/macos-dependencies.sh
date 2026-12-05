@@ -10,8 +10,15 @@ nugget_revision() {
         < "$1/tools/dependencies.json"
 }
 
+nugget_url() {
+    python3 -c 'import json, sys; print(json.load(sys.stdin)["nugget"]["url"])' \
+        < "$1/tools/dependencies.json"
+}
+
+# An optional third argument, the SDK's Git URL, lets a folder outside a
+# checkout, such as an installed editor's tool home, fetch the pinned revision.
 prepare_nugget() {
-    local root="$1" revision="$2" sdk="$1/third_party/nugget" file gitlink
+    local root="$1" revision="$2" url="${3:-}" sdk="$1/third_party/nugget" file gitlink
     if [[ -e "$root/.git" ]]; then
         gitlink="$(git -C "$root" ls-files --stage -- third_party/nugget | awk '$1 == 160000 && $3 == 0 {print $2}')"
         [[ "$gitlink" == "$revision" ]] || {
@@ -19,6 +26,10 @@ prepare_nugget() {
             return 1
         }
         git -C "$root" -c submodule.recurse=false submodule update --init --checkout -- third_party/nugget
+    elif [[ -n "$url" && ( ! -e "$sdk" || -z "$(ls -A "$sdk")" ) ]]; then
+        git clone --no-checkout --depth 1 "$url" "$sdk"
+        git -C "$sdk" fetch --depth 1 origin "$revision"
+        git -C "$sdk" -c submodule.recurse=false checkout --detach "$revision"
     fi
 
     if [[ -e "$sdk/.git" ]]; then

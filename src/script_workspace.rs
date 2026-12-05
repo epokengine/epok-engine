@@ -200,6 +200,13 @@ impl Workspace {
                         home.join("third_party"),
                         home.join(".tools/mips"),
                     ];
+                    // An installed editor keeps the SDK and compiler it set up
+                    // in the user's data folder instead.
+                    let tools = crate::workspace::tool_home()?;
+                    let tools = fs::canonicalize(&tools).unwrap_or(tools);
+                    if tools != home {
+                        sdk_roots.extend([tools.join("third_party"), tools.join(".tools/mips")]);
+                    }
                     if !config.nugget.is_empty() {
                         sdk_roots.push(PathBuf::from(&config.nugget));
                     }

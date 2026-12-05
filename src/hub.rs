@@ -71,7 +71,10 @@ impl Hub {
             .map(|r| (r.path.clone(), workspace::project_editor_version(&r.path)))
             .collect();
         Self {
-            dependencies: crate::dependencies::State::new(&workspace::editor_home()),
+            // A malformed distribution marker is reported by the page itself.
+            dependencies: crate::dependencies::State::new(
+                &workspace::tool_home().unwrap_or_else(|_| workspace::editor_home()),
+            ),
             name: "New Game".into(),
             location: workspace::user_home()
                 .join("Documents/Epok Projects")

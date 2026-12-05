@@ -46,15 +46,33 @@ impl Default for Config {
     }
 }
 impl Config {
-    pub fn owner(root: &Path) -> PathBuf {
+    /// The folder whose `Local.epokconfig` applies to `root` and from which its
+    /// relative paths resolve: a project with its own override, otherwise this
+    /// machine's [tool home](crate::workspace::tool_home).
+    pub fn owner(root: &Path) -> Result<PathBuf, String> {
         if root.join("Local.epokconfig").exists() {
-            root.into()
+            Ok(root.into())
         } else {
-            crate::workspace::editor_home()
+            crate::workspace::tool_home()
         }
     }
+    /// The machine configuration outside any project. Builds fingerprint these
+    /// files and the editor watches them, including absent ones.
+    pub fn machine_files() -> Vec<PathBuf> {
+        let home = crate::workspace::editor_home();
+        let mut files = vec![
+            home.join("Editor.epokconfig"),
+            home.join(crate::workspace::DISTRIBUTION),
+        ];
+        // A malformed marker fails every configuration load, so there is no
+        // tool home to watch until it is fixed.
+        if let Ok(tools) = crate::workspace::tool_home() {
+            files.push(tools.join("Local.epokconfig"));
+        }
+        files
+    }
     pub fn editable(root: &Path) -> Result<(PathBuf, Self), String> {
-        let owner = Self::owner(root);
+        let owner = Self::owner(root)?;
         let config = Self::from_directory(&owner)?;
         Ok((owner, config))
     }
@@ -68,15 +86,18 @@ impl Config {
         Ok(config)
     }
     fn from_directory(root: &Path) -> Result<Self, String> {
-        let local = root.join("Local.epokconfig");
-        let path = if local.exists() {
-            local
-        } else {
-            root.join("Editor.epokconfig")
-        };
-        if !path.exists() {
+        // A tool home in the user's data folder has no Editor.epokconfig of its
+        // own: the distribution's defaults stay with the installation, and their
+        // relative paths resolve from the tool home like a local file's.
+        let Some(path) = [
+            root.join("Local.epokconfig"),
+            root.join("Editor.epokconfig"),
+            crate::workspace::editor_home().join("Editor.epokconfig"),
+        ]
+        .into_iter()
+        .find(|path| path.exists()) else {
             return Ok(Self::default());
-        }
+        };
         crate::document::from_slice(&fs::read(&path).map_err(|e| e.to_string())?)
             .map_err(|e| format!("Configuration {}: {e}", path.display()))
     }
@@ -93,7 +114,9 @@ impl Config {
             .into();
         self.nugget = Self::path(root, &self.nugget).to_string_lossy().into();
         self.libclang = if self.libclang.is_empty() {
-            crate::workspace::editor_home()
+            // Loading a configuration has already reported a malformed marker.
+            crate::workspace::tool_home()
+                .unwrap_or_else(|_| crate::workspace::editor_home())
                 .join(".tools/libclang/libclang-18.1.1.data/platlib/clang/native")
         } else {
             Self::path(root, &self.libclang)
@@ -2269,13 +2292,11 @@ fn fingerprint_inputs(root: &Path, include_settings: bool) -> Result<u64, String
             files.push(p);
         }
     }
-    let home = crate::workspace::editor_home();
-    for name in ["Editor.epokconfig", "Local.epokconfig"] {
-        let path = home.join(name);
-        if path.exists() {
-            files.push(path);
-        }
-    }
+    files.extend(
+        Config::machine_files()
+            .into_iter()
+            .filter(|path| path.exists()),
+    );
     files.sort();
     let mut hash = DefaultHasher::new();
     for asset in crate::blueprint_asset::load_all(root)? {
@@ -2767,6 +2788,32 @@ fn property_setters(
 mod tests {
     use super::*;
     use crate::scene::ClassDefaults;
+
+    #[test]
+    fn tool_home_in_user_data_uses_installation_defaults_from_its_own_folder() {
+        // An installed editor's tool home starts empty: the shipped
+        // Editor.epokconfig applies, and its relative paths land in that folder.
+        let tools = std::env::temp_dir().join(format!("epok-tool-home-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&tools).unwrap();
+        let shipped: Config = crate::document::from_slice(
+            &fs::read(crate::workspace::editor_home().join("Editor.epokconfig")).unwrap(),
+        )
+        .unwrap();
+        let mut config = Config::from_directory(&tools).unwrap();
+        assert_eq!(config.make, shipped.make);
+        assert_eq!(config.toolchain_bin, shipped.toolchain_bin);
+        config.resolve_paths(&tools);
+        assert_eq!(Path::new(&config.make), tools.join(&shipped.make));
+        assert_eq!(
+            Path::new(&config.toolchain_bin),
+            tools.join(&shipped.toolchain_bin)
+        );
+        assert_eq!(Path::new(&config.nugget), tools.join(&shipped.nugget));
+        // Its own Local.epokconfig replaces the shipped file, as beside an installation.
+        fs::write(tools.join("Local.epokconfig"), "make: own/make\n").unwrap();
+        assert_eq!(Config::from_directory(&tools).unwrap().make, "own/make");
+        fs::remove_dir_all(tools).unwrap();
+    }
 
     #[test]
     fn play_data_rejects_external_content_with_actionable_diagnostics() {

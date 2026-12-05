@@ -246,9 +246,18 @@ fn package() -> Package {
         .expect("Bundled serial manifest")
 }
 pub fn managed_directory() -> PathBuf {
-    installation_directory()
+    serial_home()
         .join("tools/notpsxserial")
         .join(package().revision)
+}
+/// A portable editor keeps serial components beside its executable. An
+/// installed one, whose folder can be read-only, keeps them in its tool home.
+fn serial_home() -> PathBuf {
+    match crate::workspace::tool_home() {
+        Ok(tools) if tools != crate::workspace::editor_home() => tools,
+        // A malformed distribution marker already fails the build before Play.
+        _ => installation_directory(),
+    }
 }
 fn installation_directory() -> PathBuf {
     std::env::current_exe()
@@ -463,6 +472,13 @@ pub fn prepare(settings: &Serial, task: &Task<'_>) -> Result<(), String> {
             .join("tools/notpsxserial")
             .join(package().revision),
     ];
+    // Setup's offline copy for an installed editor.
+    if let Ok(tools) = crate::workspace::tool_home() {
+        let bundle = tools.join(".tools/serial-bundle");
+        if !sources.contains(&bundle) {
+            sources.push(bundle);
+        }
+    }
     // Migrate a previously configured copy only after verifying each pinned file.
     // It is copied into this installation; Play never depends on the old location.
     if !settings.executable.trim().is_empty()
