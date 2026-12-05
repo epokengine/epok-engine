@@ -2,7 +2,7 @@
 
 Epok's gameplay-facing and engine-runtime callables. Start here for entities, input, collision, audio, scenes, timelines, effects and resource budgets.
 
-**Coverage:** 149 headers · 2737 public callables.
+**Coverage:** 149 headers · 2744 public callables.
 
 ## Modules
 
@@ -40,8 +40,8 @@ Epok's gameplay-facing and engine-runtime callables. Start here for entities, in
 | [Dungeon Minimap](epok/dungeon-minimap.md) | `dungeon_minimap.hpp` | 1 | Epok runtime API |
 | [Dungeon Random](epok/dungeon-random.md) | `dungeon_random.hpp` | 6 | Epok runtime API |
 | [Effect Types](epok/effect-types.md) | `effect_types.hpp` | 3 | Epok runtime API |
-| [Effects](epok/effects.md) | `effects.hpp` | 2 | Epok runtime API |
-| [Epok](epok/epok.md) | `epok.hpp` | 63 | Epok runtime API |
+| [Effects](epok/effects.md) | `effects.hpp` | 4 | Epok runtime API |
+| [Epok](epok/epok.md) | `epok.hpp` | 67 | Epok runtime API |
 | [Fixed Math](epok/fixed-math.md) | `fixed_math.hpp` | 4 | Epok runtime API |
 | [Fixed Trigonometry](epok/fixed-trigonometry.md) | `fixed_trigonometry.hpp` | 4 | Epok runtime API |
 | [Fmv](epok/fmv.md) | `fmv.hpp` | 0 | Epok runtime API |
@@ -77,7 +77,7 @@ Epok's gameplay-facing and engine-runtime callables. Start here for entities, in
 | [Native Music Service](epok/native-music-service.md) | `native_music_service.hpp` | 1 | Epok runtime API |
 | [Navigation](epok/navigation.md) | `navigation.hpp` | 17 | Epok runtime API |
 | [Navigation Components](epok/navigation-components.md) | `navigation_components.hpp` | 21 | Epok runtime API |
-| [Object Model](epok/object-model.md) | `object_model.hpp` | 378 | Epok runtime API |
+| [Object Model](epok/object-model.md) | `object_model.hpp` | 379 | Epok runtime API |
 | [Object Storage](epok/object-storage.md) | `object_storage.hpp` | 9 | Epok runtime API |
 | [Ordered Draw](epok/ordered-draw.md) | `ordered_draw.hpp` | 7 | Epok runtime API |
 | [Ordered Draw Types](epok/ordered-draw-types.md) | `ordered_draw_types.hpp` | 3 | Epok runtime API |

@@ -2,9 +2,9 @@
   "nugget_revision": "4a01183295182b8e7702c908e1efaaa8f4538ffd",
   "epok": {
     "headers": 149,
-    "types": 719,
-    "callables": 2737,
-    "properties": 3963
+    "types": 720,
+    "callables": 2744,
+    "properties": 3970
   },
   "psyqo": {
     "headers": 53,
@@ -367,20 +367,20 @@
       "family": "epok",
       "header": "effects.hpp",
       "slug": "effects",
-      "callables": 2,
+      "callables": 4,
       "types": 2,
-      "properties": 9,
-      "source_sha256": "fa2a2b49c0c3682b2f7903a27eeeb649e3b7b574cf57f48e35a10c81017e0531",
+      "properties": 10,
+      "source_sha256": "fba912502b0651258269fd3886169595ff264b6eea7c6229b596c3a8b919020b",
       "diagnostics": []
     },
     {
       "family": "epok",
       "header": "epok.hpp",
       "slug": "epok",
-      "callables": 63,
-      "types": 64,
-      "properties": 379,
-      "source_sha256": "428df8d04c7db4243e4841789be5837faa2e32afcf02e7222bc45a2ece740304",
+      "callables": 67,
+      "types": 65,
+      "properties": 384,
+      "source_sha256": "fb931ee7bebd5f11572afa3ce980e4770ebc58ae331078dde9c264621eb62ea8",
       "diagnostics": []
     },
     {
@@ -757,10 +757,10 @@
       "family": "epok",
       "header": "object_model.hpp",
       "slug": "object-model",
-      "callables": 378,
+      "callables": 379,
       "types": 56,
       "properties": 175,
-      "source_sha256": "510446465a0aeb0c10019779053cc5be11ee718c9620910cac2da90ee0bc09c7",
+      "source_sha256": "83611385304ea676699ee035f2c1462555179f2abb44a8253c2a1ed67b1d3d74",
       "diagnostics": []
     },
     {
@@ -989,8 +989,8 @@
       "slug": "retained",
       "callables": 23,
       "types": 7,
-      "properties": 49,
-      "source_sha256": "30e4c12061963ad46c05cd32a407bec672a2f11483e4936d83e6416e3dcdeeb0",
+      "properties": 50,
+      "source_sha256": "d2d345220f0374f8204e48537391aacfe384688a0f043e49d65164f72e18fc51",
       "diagnostics": []
     },
     {

@@ -1780,7 +1780,7 @@ __attribute__((optimize("O3"))) void GameScene::frame() {
         }
         rec.textured = textured; rec.command = build_material.command; rec.depth_bias = draw_material.depth_bias;
         rec.gpu_colors = epok::vertex_colors_enabled && quad.vertex_colors;
-        rec.dynamic = textured && (draw_material.uv_scroll[0] || draw_material.uv_scroll[1]);
+        rec.dynamic = textured && (draw_material.uv_scroll[0] || draw_material.uv_scroll[1] || object.uv_phase.shifted());
         rec.fogged &= uint8_t(~(1u << build_parity));
         for (int v = 0; v < 4; ++v) rec.shaded[v] = base[v];
         if (rec.dynamic) { state.any_dynamic = true; chunk_dynamic = true;if(warm_only){abandon_warmup(warm_request);return q;}continue; }
@@ -1854,7 +1854,7 @@ __attribute__((optimize("O3"))) void GameScene::frame() {
     for (int r = 0; r < 3; ++r) for (int c = 0; c < 3; ++c) key.basis[r * 3 + c] = skeletal||!object_lit ? 0 : world[index].values[r][c].raw();
     for (int c = 0; c < 3; ++c) key.color[c] = object.material.color[c];
     key.unlit = object.material.unlit; key.texture = object.material.texture; key.blend = object.material.blend;
-    key.depth_bias = object.material.depth_bias; key.uv_scroll[0] = object.material.uv_scroll[0]; key.uv_scroll[1] = object.material.uv_scroll[1];
+    key.depth_bias = object.material.depth_bias; key.uv_scroll[0] = object.material.uv_scroll[0]; key.uv_scroll[1] = object.material.uv_scroll[1]; key.uv_shifted = object.uv_phase.shifted();
     key.lighting_enabled = object.lighting.enabled; key.receive = object.lighting.receive;
     auto& state = retained.state(index);
     if(warm_request.generation==object.generation&&!(state.key[parity]==key)){warm_request.next[parity]=0;warm_request.done&=uint8_t(~(1u<<parity));}
@@ -2130,6 +2130,7 @@ __attribute__((optimize("O3"))) void GameScene::frame() {
       bool gte_geometry=true;
       bool skeletal_triples=skeletal && fully_inside_chunk && epok::display_width<=1023 && epok::display_height<=511;
       if(skeletal_triples&&object_retained)skeletal_triples=!object_any_dynamic;
+      else if(skeletal_triples&&object.uv_phase.shifted())skeletal_triples=false;
       else if(skeletal_triples)for(size_t q=0;q<mesh.quad_count;++q)
         if((mesh.editable?mesh_quads[q].material:object.material).uv_scroll[0]||(mesh.editable?mesh_quads[q].material:object.material).uv_scroll[1]){skeletal_triples=false;break;}
       const bool compact_eligible=object_retained&&!object_any_dynamic&&!fog_enabled&&
@@ -2438,14 +2439,15 @@ __attribute__((optimize("O3"))) void GameScene::frame() {
           } else {
             for (int v = 0; v < 4; ++v) packet.uv[v] = material_state.uv(quad.uv[v][0], quad.uv[v][1]);
           }
-          if (draw_material.uv_scroll[0] || draw_material.uv_scroll[1]) {
+          if (draw_material.uv_scroll[0] || draw_material.uv_scroll[1] || object.uv_phase.shifted()) {
+            const int32_t uv_offset[2] = {object.uv_phase.offset(draw_material, epok::time.ticks, 0), object.uv_phase.offset(draw_material, epok::time.ticks, 1)};
             static constexpr int triples[2][3]={{0,1,2},{0,2,3}};
             const ProjectedVertex* corners[4] = {&p0, &p1, &p2, &p3};
             for (int t = 0; t < 2; ++t) {
               if (!(t == 0 ? first : second)) continue;
               epok::UvVertex input[3];
               for(int i=0;i<3;++i){const int v=triples[t][i];const auto& p=*corners[v];for(int c=0;c<3;++c)input[i].camera[c]=p.camera[c];input[i].color[0]=base[v]&255;input[i].color[1]=(base[v]>>8)&255;input[i].color[2]=(base[v]>>16)&255;for(int c=0;c<2;++c)input[i].uv[c]=quad.uv[v][c];}
-              epok::scroll_triangle(input,draw_material.uv_scroll,epok::time.ticks,[&](const epok::UvVertex& a,const epok::UvVertex& b,const epok::UvVertex& c){
+              epok::wrap_uv_triangle(input,uv_offset,[&](const epok::UvVertex& a,const epok::UvVertex& b,const epok::UvVertex& c){
                 emitter.unprojected(a, b, c, material_state, packet);
               });
             }

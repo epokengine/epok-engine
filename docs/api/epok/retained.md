@@ -46,7 +46,7 @@ This module covers the retained module. It documents 23 public callables declare
 uint32_t allocate_dynamic()
 ```
 
-- **Declared at:** [line 126](../../../runtime/retained.hpp#L126)
+- **Declared at:** [line 127](../../../runtime/retained.hpp#L127)
 - **Kind:** `cxx method`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -81,7 +81,7 @@ auto result = object.allocate_dynamic();
 uint32_t allocate_dynamic_pair()
 ```
 
-- **Declared at:** [line 135](../../../runtime/retained.hpp#L135)
+- **Declared at:** [line 136](../../../runtime/retained.hpp#L136)
 - **Kind:** `cxx method`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -114,7 +114,7 @@ auto result = object.allocate_dynamic_pair();
 void begin_frame()
 ```
 
-- **Declared at:** [line 101](../../../runtime/retained.hpp#L101)
+- **Declared at:** [line 102](../../../runtime/retained.hpp#L102)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -147,7 +147,7 @@ object.begin_frame();
 bool claim(uint32_t first,uint32_t count)
 ```
 
-- **Declared at:** [line 117](../../../runtime/retained.hpp#L117)
+- **Declared at:** [line 118](../../../runtime/retained.hpp#L118)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -191,7 +191,7 @@ auto result = object.claim(first, count);
 uint32_t dynamic_low() const
 ```
 
-- **Declared at:** [line 102](../../../runtime/retained.hpp#L102)
+- **Declared at:** [line 103](../../../runtime/retained.hpp#L103)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -224,7 +224,7 @@ auto result = object.dynamic_low();
 bool range_claimed(uint32_t first,uint32_t count) const
 ```
 
-- **Declared at:** [line 103](../../../runtime/retained.hpp#L103)
+- **Declared at:** [line 104](../../../runtime/retained.hpp#L104)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -268,7 +268,7 @@ auto result = object.range_claimed(first, count);
 uint32_t run_floor() const
 ```
 
-- **Declared at:** [line 115](../../../runtime/retained.hpp#L115)
+- **Declared at:** [line 116](../../../runtime/retained.hpp#L116)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -301,7 +301,7 @@ auto result = object.run_floor();
 void set_dynamic_low(uint32_t low)
 ```
 
-- **Declared at:** [line 116](../../../runtime/retained.hpp#L116)
+- **Declared at:** [line 117](../../../runtime/retained.hpp#L117)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -473,7 +473,7 @@ auto result = epok::retain_mesh_packets(skeletal, object_lit, baked_colors);
 bool allocate(size_t index,const MeshGeometry* geometry,size_t quads,uint32_t limit_slot)
 ```
 
-- **Declared at:** [line 205](../../../runtime/retained.hpp#L205)
+- **Declared at:** [line 206](../../../runtime/retained.hpp#L206)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -521,7 +521,7 @@ auto result = object.allocate(index, geometry, quads, limit_slot);
 uint32_t first_slot(size_t index) const
 ```
 
-- **Declared at:** [line 257](../../../runtime/retained.hpp#L257)
+- **Declared at:** [line 258](../../../runtime/retained.hpp#L258)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -563,7 +563,7 @@ auto result = object.first_slot(index);
 void forget(size_t index)
 ```
 
-- **Declared at:** [line 181](../../../runtime/retained.hpp#L181)
+- **Declared at:** [line 182](../../../runtime/retained.hpp#L182)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -607,7 +607,7 @@ object.forget(index);
 template<size_t Capacity,class Borrowed> void invalidate_borrowed(unsigned parity,uint32_t first_slot, const FramePacketSlots<Capacity>& slots,Borrowed borrowed)
 ```
 
-- **Declared at:** [line 231](../../../runtime/retained.hpp#L231)
+- **Declared at:** [line 232](../../../runtime/retained.hpp#L232)
 - **Kind:** `function template`; qualifiers: `template`
 
 **Parameters**
@@ -660,7 +660,7 @@ object.invalidate_borrowed<Capacity, Borrowed>(parity, first_slot, slots, borrow
 void invalidate_borrowed(unsigned parity,uint32_t first_slot)
 ```
 
-- **Declared at:** [line 222](../../../runtime/retained.hpp#L222)
+- **Declared at:** [line 223](../../../runtime/retained.hpp#L223)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -704,7 +704,7 @@ object.invalidate_borrowed(parity, first_slot);
 void prepare_key(size_t index,unsigned parity,const RetainedKey& key,bool allow_recolor)
 ```
 
-- **Declared at:** [line 182](../../../runtime/retained.hpp#L182)
+- **Declared at:** [line 183](../../../runtime/retained.hpp#L183)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -752,7 +752,7 @@ object.prepare_key(index, parity, key, allow_recolor);
 RetainedQuad* quads(size_t index)
 ```
 
-- **Declared at:** [line 256](../../../runtime/retained.hpp#L256)
+- **Declared at:** [line 257](../../../runtime/retained.hpp#L257)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -794,7 +794,7 @@ auto result = object.quads(index);
 void reset()
 ```
 
-- **Declared at:** [line 179](../../../runtime/retained.hpp#L179)
+- **Declared at:** [line 180](../../../runtime/retained.hpp#L180)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -827,7 +827,7 @@ object.reset();
 uint32_t slot_top() const
 ```
 
-- **Declared at:** [line 201](../../../runtime/retained.hpp#L201)
+- **Declared at:** [line 202](../../../runtime/retained.hpp#L202)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -860,7 +860,7 @@ auto result = object.slot_top();
 State& state(size_t index)
 ```
 
-- **Declared at:** [line 255](../../../runtime/retained.hpp#L255)
+- **Declared at:** [line 256](../../../runtime/retained.hpp#L256)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -902,7 +902,7 @@ auto result = object.state(index);
 bool operator==(const RetainedKey& o) const
 ```
 
-- **Declared at:** [line 63](../../../runtime/retained.hpp#L63)
+- **Declared at:** [line 64](../../../runtime/retained.hpp#L64)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -944,7 +944,7 @@ auto result = object.operator==(o);
 bool same_attributes(const RetainedKey& o) const
 ```
 
-- **Declared at:** [line 58](../../../runtime/retained.hpp#L58)
+- **Declared at:** [line 59](../../../runtime/retained.hpp#L59)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**

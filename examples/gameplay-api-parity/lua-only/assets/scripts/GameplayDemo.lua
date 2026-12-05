@@ -71,6 +71,12 @@ function GameplayDemo:begin_play()
         self.mesh:request_geometry()
     end
     self.vertex_query_failed = self.vertex_query_failed or not geometry.success
+    -- Texture placement: move the texture a quarter across and half down, then
+    -- set a scroll rate of zero, which holds it there instead of resetting it.
+    self.mesh:set_uv_offset(0.25, 0.5)
+    self.mesh:set_uv_scroll(0.0, 0.0)
+    local material = self.mesh:material_state()
+    self.vertex_query_failed = self.vertex_query_failed or (material.valid and (material.uv_offset_x ~= 0.25 or material.uv_offset_y ~= 0.5))
 
     -- These deliberately unconfigured playback components exercise the
     -- bounded invalid-handle path without requiring project-authored C++.

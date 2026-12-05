@@ -2,7 +2,7 @@
 
 Generated from `coverage.json` by `tools/gameplay_api_parity.py`; do not edit by hand.
 
-Baseline commit: `fb542cd167fdc297425c0b15fedb901b7c4e0c08`. Frozen semantic candidate rows: **6626**.
+Baseline commit: `d5aee671bde36a4b24cbeadf59390295ab290577`. Frozen semantic candidate rows: **6651**.
 
 A classified row is not necessarily implemented. The strict checker fails until every public gameplay row has executable support, tests, examples, and cost evidence on all five surfaces.
 
@@ -12,8 +12,8 @@ A classified row is not necessarily implemented. The strict checker fails until 
 | --- | ---: |
 | `compatibility_alias` | 48 |
 | `hardware_backend` | 23 |
-| `internal_implementation` | 5411 |
-| `public_gameplay` | 1144 |
+| `internal_implementation` | 5424 |
+| `public_gameplay` | 1156 |
 
 ## Public gameplay gaps
 
@@ -31,19 +31,19 @@ A classified row is not necessarily implemented. The strict checker fails until 
 | --- | ---: |
 | `audio_music` | 281 |
 | `cameras_scenes` | 150 |
-| `collision_3d` | 226 |
+| `collision_3d` | 227 |
 | `components_hierarchy` | 333 |
 | `gameplay_2d` | 142 |
-| `implementation_support` | 2612 |
-| `input_time` | 151 |
+| `implementation_support` | 2613 |
+| `input_time` | 152 |
 | `language_adapter` | 134 |
 | `materials_visuals` | 61 |
 | `math_values` | 11 |
 | `memory_card` | 170 |
-| `objects_actors` | 634 |
-| `particles_effects` | 169 |
+| `objects_actors` | 636 |
+| `particles_effects` | 172 |
 | `resources_diagnostics` | 60 |
-| `runtime_facade` | 751 |
+| `runtime_facade` | 768 |
 | `skeletal_animation` | 132 |
 | `sprites_palettes` | 72 |
 | `static_editable_meshes` | 96 |
@@ -425,6 +425,7 @@ A classified row is not necessarily implemented. The strict checker fails until 
 | `epok::Mesh3DComponent::set_material_depth_bias` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::Mesh3DComponent::set_material_texture` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::Mesh3DComponent::set_material_unlit` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::Mesh3DComponent::set_uv_offset` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::Mesh3DComponent::set_uv_scroll` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::Mesh3DComponent::stop_animation` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::Mesh3DComponent::streamed` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
@@ -547,6 +548,7 @@ A classified row is not necessarily implemented. The strict checker fails until 
 | `epok::SpatialQueryContextComponent::raycast_pair` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::SpatialQueryContextComponent::raycast_segment` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::SpatialQueryContextComponent::reset_queries` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::SplineLibrary::sample` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::SpringArmComponent::reset` | `camera-rig` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::SpringArmComponent::sample` | `camera-rig` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::SpringArmComponent::solve` | `camera-rig` | yes | yes | yes | yes | yes | `implemented` |
@@ -583,6 +585,7 @@ A classified row is not necessarily implemented. The strict checker fails until 
 | `epok::TextComponent::set_enabled` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::TextComponent::set_font_index` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::TextComponent::set_number` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::TextComponent::set_stopwatch` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::TextComponent::set_text_key` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::TextComponent::set_text_word` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::TextComponent::set_unsigned` | `object-model` | yes | yes | yes | yes | yes | `implemented` |
@@ -946,6 +949,8 @@ A classified row is not necessarily implemented. The strict checker fails until 
 | `epok::MaterialSnapshot::red` | `epok` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::MaterialSnapshot::texture` | `epok` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::MaterialSnapshot::unlit` | `epok` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::MaterialSnapshot::uv_offset_x` | `epok` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::MaterialSnapshot::uv_offset_y` | `epok` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::MaterialSnapshot::uv_x` | `epok` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::MaterialSnapshot::uv_y` | `epok` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::MaterialSnapshot::valid` | `epok` | yes | yes | yes | yes | yes | `implemented` |
@@ -1136,6 +1141,13 @@ A classified row is not necessarily implemented. The strict checker fails until 
 | `epok::SkeletalQuerySnapshot::failures` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::SkeletalQuerySnapshot::vertices` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::SpatialQueryContextComponent::automatic_reset` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::SplinePose::bend` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::SplinePose::half_width` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::SplinePose::length` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::SplinePose::marker` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::SplinePose::position` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::SplinePose::rotation` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
+| `epok::SplinePose::valid` | `gameplay-api` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::SpringArmComponent::adaptive_pull_in` | `camera-rig` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::SpringArmComponent::collision_enabled` | `camera-rig` | yes | yes | yes | yes | yes | `implemented` |
 | `epok::SpringArmComponent::collision_mask` | `camera-rig` | yes | yes | yes | yes | yes | `implemented` |

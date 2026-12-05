@@ -2,11 +2,11 @@
 
 > **Header:** `"epok.hpp"` · **Tier:** Epok runtime API · **Source:** [open header](../../../runtime/epok.hpp)
 
-This module covers the epok module. It documents 63 public callables declared directly in this header.
+This module covers the epok module. It documents 67 public callables declared directly in this header.
 
 ## Declared types
 
-`epok::Aabb`, `epok::Actor`, `epok::ActorData`, `epok::AnimationClip`, `epok::Animator`, `epok::AudioSource`, `epok::BlobShadow`, `epok::Bone`, `epok::BonePose`, `epok::BoneSample`, `epok::BoneTrack`, `epok::CameraSettings`, `epok::Canvas`, `epok::ChunkVisibility`, `epok::Collider`, `epok::CoordinateSpace`, `epok::DataHandle`, `epok::Fixed`, `epok::Focusable`, `epok::FocusKind`, `epok::Image`, `epok::ImageTiling`, `epok::LayoutContainer`, `epok::LayoutElement`, `epok::LayoutKind`, `epok::Light`, `epok::LightingEnvironment`, `epok::LightingStats`, `epok::LightMode`, `epok::LightType`, `epok::Material`, `epok::MaterialSnapshot`, `epok::MeshDataState`, `epok::MeshGeometry`, `epok::MeshLighting`, `epok::MeshQuad`, `epok::MeshStats`, `epok::MeshVertexError`, `epok::MeshVertexSample`, `epok::MoveResult`, `epok::MusicStats`, `epok::PaletteAnimationState`, `epok::ParticleEmitterState`, `epok::PerformanceStats`, `epok::PoseKind`, `epok::ProgressBar`, `epok::RaycastQuery`, `epok::ReceiveLighting`, `epok::RectTransform`, `epok::SceneFileRecord`, `epok::SkeletalError`, `epok::SkeletalMesh`, `epok::SkeletalPlaybackState`, `epok::SkeletalQueryStats`, `epok::SkeletalStorage`, `epok::SpatialHit`, `epok::SpatialQueryBatch`, `epok::SpritePlaybackState`, `epok::Transform`, `epok::VertexFrame`, `epok::VertexIndexBatch4`, `epok::VertexSample`, `epok::VertexSamples4`, `epok::WorldAffineSample`
+`epok::Aabb`, `epok::Actor`, `epok::ActorData`, `epok::AnimationClip`, `epok::Animator`, `epok::AudioSource`, `epok::BlobShadow`, `epok::Bone`, `epok::BonePose`, `epok::BoneSample`, `epok::BoneTrack`, `epok::CameraSettings`, `epok::Canvas`, `epok::ChunkVisibility`, `epok::Collider`, `epok::CoordinateSpace`, `epok::DataHandle`, `epok::Fixed`, `epok::Focusable`, `epok::FocusKind`, `epok::Image`, `epok::ImageTiling`, `epok::LayoutContainer`, `epok::LayoutElement`, `epok::LayoutKind`, `epok::Light`, `epok::LightingEnvironment`, `epok::LightingStats`, `epok::LightMode`, `epok::LightType`, `epok::Material`, `epok::MaterialSnapshot`, `epok::MeshDataState`, `epok::MeshGeometry`, `epok::MeshLighting`, `epok::MeshQuad`, `epok::MeshStats`, `epok::MeshVertexError`, `epok::MeshVertexSample`, `epok::MoveResult`, `epok::MusicStats`, `epok::PaletteAnimationState`, `epok::ParticleEmitterState`, `epok::PerformanceStats`, `epok::PoseKind`, `epok::ProgressBar`, `epok::RaycastQuery`, `epok::ReceiveLighting`, `epok::RectTransform`, `epok::SceneFileRecord`, `epok::SkeletalError`, `epok::SkeletalMesh`, `epok::SkeletalPlaybackState`, `epok::SkeletalQueryStats`, `epok::SkeletalStorage`, `epok::SpatialHit`, `epok::SpatialQueryBatch`, `epok::SpritePlaybackState`, `epok::Transform`, `epok::UvPhase`, `epok::VertexFrame`, `epok::VertexIndexBatch4`, `epok::VertexSample`, `epok::VertexSamples4`, `epok::WorldAffineSample`
 
 ## Callable index
 
@@ -73,6 +73,10 @@ This module covers the epok module. It documents 63 public callables declared di
 - [`epok::SpatialQueryBatch::raycast_batch`](#epok-spatialquerybatch-raycast-batch-1) — Performs `raycast batch` as part of the epok module.
 - [`epok::SpatialQueryBatch::SpatialQueryBatch`](#epok-spatialquerybatch-spatialquerybatch-1) — Constructs `epok::SpatialQueryBatch` for the epok module.
 - [`epok::SpatialQueryBatch::sync`](#epok-spatialquerybatch-sync-1) — Performs `sync` as part of the epok module.
+- [`epok::UvPhase::hold`](#epok-uvphase-hold-1) — Re-anchor at `ticks` without moving the texture, before a rate change.
+- [`epok::UvPhase::offset`](#epok-uvphase-offset-1) — Q12 texture offset, 0..4095.
+- [`epok::UvPhase::place`](#epok-uvphase-place-1) — Q12 texture cycles, wrapped to one texture.
+- [`epok::UvPhase::shifted`](#epok-uvphase-shifted-1) — Performs `shifted` as part of the epok module.
 
 <a id="epok-activate-texture-bank-1"></a>
 
@@ -86,7 +90,7 @@ This module covers the epok module. It documents 63 public callables declared di
 void activate_texture_bank(const Texture* textures)
 ```
 
-- **Declared at:** [line 357](../../../runtime/epok.hpp#L357)
+- **Declared at:** [line 378](../../../runtime/epok.hpp#L378)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -126,7 +130,7 @@ epok::activate_texture_bank(textures);
 DataHandle active_camera()
 ```
 
-- **Declared at:** [line 355](../../../runtime/epok.hpp#L355)
+- **Declared at:** [line 376](../../../runtime/epok.hpp#L376)
 - **Kind:** `function decl`
 
 **Returns.** Returns `DataHandle`. Check the purpose and failure notes before using the value.
@@ -157,7 +161,7 @@ auto result = epok::active_camera();
 template<class T>T& add()
 ```
 
-- **Declared at:** [line 300](../../../runtime/epok.hpp#L300)
+- **Declared at:** [line 321](../../../runtime/epok.hpp#L321)
 - **Kind:** `function template`; qualifiers: `template`
 
 **Returns.** Returns `T &`. Check the purpose and failure notes before using the value.
@@ -193,7 +197,7 @@ auto result = object.add<T>();
 template<class T>T& component()
 ```
 
-- **Declared at:** [line 298](../../../runtime/epok.hpp#L298)
+- **Declared at:** [line 319](../../../runtime/epok.hpp#L319)
 - **Kind:** `function template`; qualifiers: `template`
 
 **Returns.** Returns `T &`. Check the purpose and failure notes before using the value.
@@ -229,7 +233,7 @@ auto result = object.component<T>();
 template<class T>T* get()
 ```
 
-- **Declared at:** [line 299](../../../runtime/epok.hpp#L299)
+- **Declared at:** [line 320](../../../runtime/epok.hpp#L320)
 - **Kind:** `function template`; qualifiers: `template`
 
 **Returns.** Returns `T *`. Check the purpose and failure notes before using the value.
@@ -265,7 +269,7 @@ auto result = object.get<T>();
 template<class T>void remove()
 ```
 
-- **Declared at:** [line 301](../../../runtime/epok.hpp#L301)
+- **Declared at:** [line 322](../../../runtime/epok.hpp#L322)
 - **Kind:** `function template`; qualifiers: `template`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -301,7 +305,7 @@ object.remove<T>();
 void set_name(const char* value)
 ```
 
-- **Declared at:** [line 297](../../../runtime/epok.hpp#L297)
+- **Declared at:** [line 318](../../../runtime/epok.hpp#L318)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -343,7 +347,7 @@ object.set_name(value);
 ActorData* allocate_actor_data(const char* name,ActorData* parent=nullptr)
 ```
 
-- **Declared at:** [line 330](../../../runtime/epok.hpp#L330)
+- **Declared at:** [line 351](../../../runtime/epok.hpp#L351)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -385,7 +389,7 @@ auto result = epok::allocate_actor_data(name, parent);
 void advance()
 ```
 
-- **Declared at:** [line 277](../../../runtime/epok.hpp#L277)
+- **Declared at:** [line 298](../../../runtime/epok.hpp#L298)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -418,7 +422,7 @@ object.advance();
 void pause()
 ```
 
-- **Declared at:** [line 276](../../../runtime/epok.hpp#L276)
+- **Declared at:** [line 297](../../../runtime/epok.hpp#L297)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -451,7 +455,7 @@ object.pause();
 bool play(int index,bool loop=true)
 ```
 
-- **Declared at:** [line 275](../../../runtime/epok.hpp#L275)
+- **Declared at:** [line 296](../../../runtime/epok.hpp#L296)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -495,7 +499,7 @@ auto result = object.play(index, loop);
 void resume()
 ```
 
-- **Declared at:** [line 276](../../../runtime/epok.hpp#L276)
+- **Declared at:** [line 297](../../../runtime/epok.hpp#L297)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -528,7 +532,7 @@ object.resume();
 void stop()
 ```
 
-- **Declared at:** [line 276](../../../runtime/epok.hpp#L276)
+- **Declared at:** [line 297](../../../runtime/epok.hpp#L297)
 - **Kind:** `cxx method`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -660,7 +664,7 @@ object.stop();
 bool camera_project(const Fixed* world_point,Fixed* screen_xy)
 ```
 
-- **Declared at:** [line 356](../../../runtime/epok.hpp#L356)
+- **Declared at:** [line 377](../../../runtime/epok.hpp#L377)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -702,7 +706,7 @@ auto result = epok::camera_project(world_point, screen_xy);
 bool collider_aabb(const ActorData& entity,Aabb& output)
 ```
 
-- **Declared at:** [line 396](../../../runtime/epok.hpp#L396)
+- **Declared at:** [line 417](../../../runtime/epok.hpp#L417)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -744,7 +748,7 @@ auto result = epok::collider_aabb(entity, output);
 size_t current_scene()
 ```
 
-- **Declared at:** [line 349](../../../runtime/epok.hpp#L349)
+- **Declared at:** [line 370](../../../runtime/epok.hpp#L370)
 - **Kind:** `function decl`
 
 **Returns.** Returns `size_t`. Check the purpose and failure notes before using the value.
@@ -775,7 +779,7 @@ auto result = epok::current_scene();
 ActorData* get() const
 ```
 
-- **Declared at:** [line 333](../../../runtime/epok.hpp#L333)
+- **Declared at:** [line 354](../../../runtime/epok.hpp#L354)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Returns.** Returns `ActorData *`. Check the purpose and failure notes before using the value.
@@ -808,7 +812,7 @@ auto result = object.get();
 explicit operator bool() const
 ```
 
-- **Declared at:** [line 334](../../../runtime/epok.hpp#L334)
+- **Declared at:** [line 355](../../../runtime/epok.hpp#L355)
 - **Kind:** `conversion function`; qualifiers: `const`
 
 **Returns.** Returns `bool`. Check the purpose and failure notes before using the value.
@@ -841,7 +845,7 @@ auto result = object.operator bool();
 bool destroy_actor_data(ActorData* entity)
 ```
 
-- **Declared at:** [line 337](../../../runtime/epok.hpp#L337)
+- **Declared at:** [line 358](../../../runtime/epok.hpp#L358)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -883,7 +887,7 @@ auto result = epok::destroy_actor_data(entity);
 int entity_index(const ActorData* entity)
 ```
 
-- **Declared at:** [line 329](../../../runtime/epok.hpp#L329)
+- **Declared at:** [line 350](../../../runtime/epok.hpp#L350)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -923,7 +927,7 @@ auto result = epok::entity_index(entity);
 ActorData* find_actor_data(const char* name)
 ```
 
-- **Declared at:** [line 325](../../../runtime/epok.hpp#L325)
+- **Declared at:** [line 346](../../../runtime/epok.hpp#L346)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -963,7 +967,7 @@ auto result = epok::find_actor_data(name);
 WorldAffineSample gameplay_world_affine(const ActorData* entity)
 ```
 
-- **Declared at:** [line 404](../../../runtime/epok.hpp#L404)
+- **Declared at:** [line 425](../../../runtime/epok.hpp#L425)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1003,7 +1007,7 @@ auto result = epok::gameplay_world_affine(entity);
 DataHandle handle(const ActorData* entity)
 ```
 
-- **Declared at:** [line 336](../../../runtime/epok.hpp#L336)
+- **Declared at:** [line 357](../../../runtime/epok.hpp#L357)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1043,7 +1047,7 @@ auto result = epok::handle(entity);
 inline DataHandle hit_entity(const SpatialHit& hit)
 ```
 
-- **Declared at:** [line 365](../../../runtime/epok.hpp#L365)
+- **Declared at:** [line 386](../../../runtime/epok.hpp#L386)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1083,7 +1087,7 @@ auto result = epok::hit_entity(hit);
 bool is_active(const ActorData* entity)
 ```
 
-- **Declared at:** [line 339](../../../runtime/epok.hpp#L339)
+- **Declared at:** [line 360](../../../runtime/epok.hpp#L360)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1123,7 +1127,7 @@ auto result = epok::is_active(entity);
 bool is_active_slot(size_t index)
 ```
 
-- **Declared at:** [line 341](../../../runtime/epok.hpp#L341)
+- **Declared at:** [line 362](../../../runtime/epok.hpp#L362)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1165,7 +1169,7 @@ auto result = epok::is_active_slot(index);
 MeshDataState mesh_geometry_state(const MeshGeometry* geometry)
 ```
 
-- **Declared at:** [line 401](../../../runtime/epok.hpp#L401)
+- **Declared at:** [line 422](../../../runtime/epok.hpp#L422)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1205,7 +1209,7 @@ auto result = epok::mesh_geometry_state(geometry);
 MoveResult move_and_slide(ActorData& entity,const Fixed* world_displacement,uint32_t mask=0xffffffffu)
 ```
 
-- **Declared at:** [line 366](../../../runtime/epok.hpp#L366)
+- **Declared at:** [line 387](../../../runtime/epok.hpp#L387)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1249,7 +1253,7 @@ auto result = epok::move_and_slide(entity, world_displacement, mask);
 size_t overlap(const Aabb& box,DataHandle* output,size_t capacity,uint32_t mask=0xffffffffu,const ActorData* ignore=nullptr,bool triggers=true)
 ```
 
-- **Declared at:** [line 363](../../../runtime/epok.hpp#L363)
+- **Declared at:** [line 384](../../../runtime/epok.hpp#L384)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1301,7 +1305,7 @@ auto result = epok::overlap(box, output, capacity, mask, ignore, triggers);
 bool prewarm_geometry(ActorData* entity)
 ```
 
-- **Declared at:** [line 389](../../../runtime/epok.hpp#L389)
+- **Declared at:** [line 410](../../../runtime/epok.hpp#L410)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1341,7 +1345,7 @@ auto result = epok::prewarm_geometry(entity);
 SpatialHit query_ground(const ActorData& entity,Fixed distance,uint32_t mask=0xffffffffu)
 ```
 
-- **Declared at:** [line 364](../../../runtime/epok.hpp#L364)
+- **Declared at:** [line 385](../../../runtime/epok.hpp#L385)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1387,7 +1391,7 @@ auto result = epok::query_ground(entity, distance, mask);
 SpatialHit raycast(const Fixed* origin,const Fixed* displacement,uint32_t mask=0xffffffffu,const ActorData* ignore=nullptr,bool triggers=false)
 ```
 
-- **Declared at:** [line 359](../../../runtime/epok.hpp#L359)
+- **Declared at:** [line 380](../../../runtime/epok.hpp#L380)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1437,7 +1441,7 @@ auto result = epok::raycast(origin, displacement, mask, ignore, triggers);
 void raycast_batch(const RaycastQuery* queries,SpatialHit* results,size_t count,uint32_t mask=0xffffffffu,const ActorData* ignore=nullptr,bool triggers=false)
 ```
 
-- **Declared at:** [line 362](../../../runtime/epok.hpp#L362)
+- **Declared at:** [line 383](../../../runtime/epok.hpp#L383)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1487,7 +1491,7 @@ epok::raycast_batch(queries, results, count, mask, ignore, triggers);
 void remove_runtime_owner(size_t index)
 ```
 
-- **Declared at:** [line 406](../../../runtime/epok.hpp#L406)
+- **Declared at:** [line 427](../../../runtime/epok.hpp#L427)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1527,7 +1531,7 @@ epok::remove_runtime_owner(index);
 uint32_t rendered_actor_scanlines(size_t index)
 ```
 
-- **Declared at:** [line 391](../../../runtime/epok.hpp#L391)
+- **Declared at:** [line 412](../../../runtime/epok.hpp#L412)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1567,7 +1571,7 @@ auto result = epok::rendered_actor_scanlines(index);
 bool request_mesh_geometry(const MeshGeometry* geometry)
 ```
 
-- **Declared at:** [line 402](../../../runtime/epok.hpp#L402)
+- **Declared at:** [line 423](../../../runtime/epok.hpp#L423)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1607,7 +1611,7 @@ auto result = epok::request_mesh_geometry(geometry);
 bool request_scene(const char* name)
 ```
 
-- **Declared at:** [line 346](../../../runtime/epok.hpp#L346)
+- **Declared at:** [line 367](../../../runtime/epok.hpp#L367)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1647,7 +1651,7 @@ auto result = epok::request_scene(name);
 bool request_scene(const char* name,const TransitionOptions& options)
 ```
 
-- **Declared at:** [line 348](../../../runtime/epok.hpp#L348)
+- **Declared at:** [line 369](../../../runtime/epok.hpp#L369)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1689,7 +1693,7 @@ auto result = epok::request_scene(name, options);
 bool request_scene(size_t index)
 ```
 
-- **Declared at:** [line 345](../../../runtime/epok.hpp#L345)
+- **Declared at:** [line 366](../../../runtime/epok.hpp#L366)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1729,7 +1733,7 @@ auto result = epok::request_scene(index);
 bool request_scene(size_t index,const TransitionOptions& options)
 ```
 
-- **Declared at:** [line 347](../../../runtime/epok.hpp#L347)
+- **Declared at:** [line 368](../../../runtime/epok.hpp#L368)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1771,7 +1775,7 @@ auto result = epok::request_scene(index, options);
 void reset_motion_interpolation()
 ```
 
-- **Declared at:** [line 384](../../../runtime/epok.hpp#L384)
+- **Declared at:** [line 405](../../../runtime/epok.hpp#L405)
 - **Kind:** `function decl`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -1802,7 +1806,7 @@ epok::reset_motion_interpolation();
 void reset_runtime_services()
 ```
 
-- **Declared at:** [line 405](../../../runtime/epok.hpp#L405)
+- **Declared at:** [line 426](../../../runtime/epok.hpp#L426)
 - **Kind:** `function decl`
 
 **Returns.** No value is returned; observe the documented state change or callback.
@@ -1833,7 +1837,7 @@ epok::reset_runtime_services();
 MeshVertexSample sample_mesh_vertex(const ActorData* entity,uint32_t vertex,CoordinateSpace space)
 ```
 
-- **Declared at:** [line 403](../../../runtime/epok.hpp#L403)
+- **Declared at:** [line 424](../../../runtime/epok.hpp#L424)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -1877,7 +1881,7 @@ auto result = epok::sample_mesh_vertex(entity, vertex, space);
 bool scene_loading()
 ```
 
-- **Declared at:** [line 350](../../../runtime/epok.hpp#L350)
+- **Declared at:** [line 371](../../../runtime/epok.hpp#L371)
 - **Kind:** `function decl`
 
 **Returns.** Returns `bool`. Check the purpose and failure notes before using the value.
@@ -1908,7 +1912,7 @@ auto result = epok::scene_loading();
 uint32_t scene_rejected_count()
 ```
 
-- **Declared at:** [line 352](../../../runtime/epok.hpp#L352)
+- **Declared at:** [line 373](../../../runtime/epok.hpp#L373)
 - **Kind:** `function decl`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -1939,7 +1943,7 @@ auto result = epok::scene_rejected_count();
 uint32_t scene_transition_count()
 ```
 
-- **Declared at:** [line 351](../../../runtime/epok.hpp#L351)
+- **Declared at:** [line 372](../../../runtime/epok.hpp#L372)
 - **Kind:** `function decl`
 
 **Returns.** Returns `uint32_t`. Check the purpose and failure notes before using the value.
@@ -1970,7 +1974,7 @@ auto result = epok::scene_transition_count();
 bool scene_waiting()
 ```
 
-- **Declared at:** [line 353](../../../runtime/epok.hpp#L353)
+- **Declared at:** [line 374](../../../runtime/epok.hpp#L374)
 - **Kind:** `function decl`
 
 **Returns.** Returns `bool`. Check the purpose and failure notes before using the value.
@@ -2001,7 +2005,7 @@ auto result = epok::scene_waiting();
 bool set_active(ActorData* entity,bool active)
 ```
 
-- **Declared at:** [line 338](../../../runtime/epok.hpp#L338)
+- **Declared at:** [line 359](../../../runtime/epok.hpp#L359)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -2043,7 +2047,7 @@ auto result = epok::set_active(entity, active);
 bool set_active_camera(ActorData* camera)
 ```
 
-- **Declared at:** [line 354](../../../runtime/epok.hpp#L354)
+- **Declared at:** [line 375](../../../runtime/epok.hpp#L375)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -2083,7 +2087,7 @@ auto result = epok::set_active_camera(camera);
 inline void set_world3d_visible(bool visible)
 ```
 
-- **Declared at:** [line 395](../../../runtime/epok.hpp#L395)
+- **Declared at:** [line 416](../../../runtime/epok.hpp#L416)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -2123,7 +2127,7 @@ epok::set_world3d_visible(visible);
 BoneSample skeletal_sample_bone(const ActorData* entity,uint32_t bone,PoseKind pose,CoordinateSpace space)
 ```
 
-- **Declared at:** [line 399](../../../runtime/epok.hpp#L399)
+- **Declared at:** [line 420](../../../runtime/epok.hpp#L420)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -2169,7 +2173,7 @@ auto result = epok::skeletal_sample_bone(entity, bone, pose, space);
 VertexSample skeletal_sample_vertex(const ActorData* entity,uint32_t vertex,PoseKind pose,CoordinateSpace space)
 ```
 
-- **Declared at:** [line 397](../../../runtime/epok.hpp#L397)
+- **Declared at:** [line 418](../../../runtime/epok.hpp#L418)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -2215,7 +2219,7 @@ auto result = epok::skeletal_sample_vertex(entity, vertex, pose, space);
 VertexSamples4 skeletal_sample_vertices(const ActorData* entity,VertexIndexBatch4 indices,PoseKind pose,CoordinateSpace space)
 ```
 
-- **Declared at:** [line 398](../../../runtime/epok.hpp#L398)
+- **Declared at:** [line 419](../../../runtime/epok.hpp#L419)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -2261,7 +2265,7 @@ auto result = epok::skeletal_sample_vertices(entity, indices, pose, space);
 bool skeletal_world_point(const ActorData& entity,const Fixed* model,Fixed* world)
 ```
 
-- **Declared at:** [line 400](../../../runtime/epok.hpp#L400)
+- **Declared at:** [line 421](../../../runtime/epok.hpp#L421)
 - **Kind:** `function decl`
 
 **Parameters**
@@ -2307,7 +2311,7 @@ auto result = epok::skeletal_world_point(entity, model, world);
 void changed(ActorData& entity)
 ```
 
-- **Declared at:** [line 378](../../../runtime/epok.hpp#L378)
+- **Declared at:** [line 399](../../../runtime/epok.hpp#L399)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -2349,7 +2353,7 @@ object.changed(entity);
 MoveResult move_and_slide(ActorData& entity,const Fixed* displacement,uint32_t mask=0xffffffffu)
 ```
 
-- **Declared at:** [line 381](../../../runtime/epok.hpp#L381)
+- **Declared at:** [line 402](../../../runtime/epok.hpp#L402)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -2395,7 +2399,7 @@ auto result = object.move_and_slide(entity, displacement, mask);
 SpatialHit raycast(const Fixed* origin,const Fixed* displacement,uint32_t mask=0xffffffffu,const ActorData* ignore=nullptr,bool triggers=false) const
 ```
 
-- **Declared at:** [line 379](../../../runtime/epok.hpp#L379)
+- **Declared at:** [line 400](../../../runtime/epok.hpp#L400)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -2445,7 +2449,7 @@ auto result = object.raycast(origin, displacement, mask, ignore, triggers);
 void raycast_batch(const RaycastQuery* queries,SpatialHit* results,size_t count,uint32_t mask=0xffffffffu,const ActorData* ignore=nullptr,bool triggers=false) const
 ```
 
-- **Declared at:** [line 380](../../../runtime/epok.hpp#L380)
+- **Declared at:** [line 401](../../../runtime/epok.hpp#L401)
 - **Kind:** `cxx method`; qualifiers: `const`
 
 **Parameters**
@@ -2497,7 +2501,7 @@ object.raycast_batch(queries, results, count, mask, ignore, triggers);
 SpatialQueryBatch()=default
 ```
 
-- **Declared at:** [line 374](../../../runtime/epok.hpp#L374)
+- **Declared at:** [line 395](../../../runtime/epok.hpp#L395)
 - **Kind:** `constructor`
 
 **Use it when.** You need the epok module and the preconditions in the declaration are already satisfied.
@@ -2526,7 +2530,7 @@ epok::SpatialQueryBatch value();
 void sync(ActorData& entity)
 ```
 
-- **Declared at:** [line 375](../../../runtime/epok.hpp#L375)
+- **Declared at:** [line 396](../../../runtime/epok.hpp#L396)
 - **Kind:** `cxx method`
 
 **Parameters**
@@ -2555,3 +2559,174 @@ object.sync(entity);
 **Why choose it.** It provides direct, allocation-conscious access to the epok module. No exception-based error path is implied by the signature.
 
 **Trade-offs and warnings.** Pointer/reference arguments are borrowed unless the source contract says otherwise; keep them valid for the complete operation and never assume null is accepted.
+
+<a id="epok-uvphase-hold-1"></a>
+
+## `epok::UvPhase::hold`
+
+**Purpose.** Re-anchor at `ticks` without moving the texture, before a rate change.
+
+**Details.** The phase keeps full precision, so re-anchoring every tick loses nothing.
+
+**Exact declaration**
+
+```cpp
+void hold(const Material& material,uint32_t ticks)
+```
+
+- **Declared at:** [line 89](../../../runtime/epok.hpp#L89)
+- **Kind:** `cxx method`
+
+**Parameters**
+
+| Name | Type | Role | Meaning |
+| --- | --- | --- | --- |
+| `material` | `const Material &` | Input | Value supplied for `material`. See the exact type and module contract. |
+| `ticks` | `uint32_t` | Input | Value supplied for `ticks`. See the exact type and module contract. |
+
+**Returns.** No value is returned; observe the documented state change or callback.
+
+**Use it when.** The phase keeps full precision, so re-anchoring every tick loses nothing.
+
+**Usage pattern**
+
+```cpp
+#include "epok.hpp"
+
+// Assume these named values have been initialized with valid data:
+// const Material & material
+// uint32_t ticks
+
+epok::UvPhase& object = /* obtain a valid instance */;
+
+object.hold(material, ticks);
+```
+
+**Why choose it.** It provides direct, allocation-conscious access to the epok module. No exception-based error path is implied by the signature.
+
+**Trade-offs and warnings.** Pointer/reference arguments are borrowed unless the source contract says otherwise; keep them valid for the complete operation and never assume null is accepted.
+
+<a id="epok-uvphase-offset-1"></a>
+
+## `epok::UvPhase::offset`
+
+**Purpose.** Q12 texture offset, 0..4095.
+
+**Exact declaration**
+
+```cpp
+int32_t offset(const Material& material,uint32_t ticks,int axis) const
+```
+
+- **Declared at:** [line 86](../../../runtime/epok.hpp#L86)
+- **Kind:** `cxx method`; qualifiers: `const`
+
+**Parameters**
+
+| Name | Type | Role | Meaning |
+| --- | --- | --- | --- |
+| `material` | `const Material &` | Input | Value supplied for `material`. See the exact type and module contract. |
+| `ticks` | `uint32_t` | Input | Value supplied for `ticks`. See the exact type and module contract. |
+| `axis` | `int` | Input | Value supplied for `axis`. See the exact type and module contract. |
+
+**Returns.** Returns `int32_t`. Check the purpose and failure notes before using the value.
+
+**Use it when.** You need the epok module and the preconditions in the declaration are already satisfied.
+
+**Usage pattern**
+
+```cpp
+#include "epok.hpp"
+
+// Assume these named values have been initialized with valid data:
+// const Material & material
+// uint32_t ticks
+// int axis
+
+epok::UvPhase& object = /* obtain a valid instance */;
+
+auto result = object.offset(material, ticks, axis);
+```
+
+**Why choose it.** The method is `const`, so it does not mutate the object through this API surface.
+
+**Trade-offs and warnings.** Pointer/reference arguments are borrowed unless the source contract says otherwise; keep them valid for the complete operation and never assume null is accepted.
+
+<a id="epok-uvphase-place-1"></a>
+
+## `epok::UvPhase::place`
+
+**Purpose.** Q12 texture cycles, wrapped to one texture.
+
+**Exact declaration**
+
+```cpp
+void place(int32_t x,int32_t y,uint32_t ticks)
+```
+
+- **Declared at:** [line 94](../../../runtime/epok.hpp#L94)
+- **Kind:** `cxx method`
+
+**Parameters**
+
+| Name | Type | Role | Meaning |
+| --- | --- | --- | --- |
+| `x` | `int32_t` | Input | Value supplied for `x`. See the exact type and module contract. |
+| `y` | `int32_t` | Input | Value supplied for `y`. See the exact type and module contract. |
+| `ticks` | `uint32_t` | Input | Value supplied for `ticks`. See the exact type and module contract. |
+
+**Returns.** No value is returned; observe the documented state change or callback.
+
+**Use it when.** You need the epok module and the preconditions in the declaration are already satisfied.
+
+**Usage pattern**
+
+```cpp
+#include "epok.hpp"
+
+// Assume these named values have been initialized with valid data:
+// int32_t x
+// int32_t y
+// uint32_t ticks
+
+epok::UvPhase& object = /* obtain a valid instance */;
+
+object.place(x, y, ticks);
+```
+
+**Why choose it.** It provides direct, allocation-conscious access to the epok module. No exception-based error path is implied by the signature.
+
+**Trade-offs and warnings.** Call it only in the lifecycle phase described by the module. Validate indices, capacities and object state before use.
+
+<a id="epok-uvphase-shifted-1"></a>
+
+## `epok::UvPhase::shifted`
+
+**Purpose.** Performs `shifted` as part of the epok module.
+
+**Exact declaration**
+
+```cpp
+bool shifted() const
+```
+
+- **Declared at:** [line 84](../../../runtime/epok.hpp#L84)
+- **Kind:** `cxx method`; qualifiers: `const`
+
+**Returns.** Returns `bool`. Check the purpose and failure notes before using the value.
+
+**Use it when.** You need the epok module and the preconditions in the declaration are already satisfied.
+
+**Usage pattern**
+
+```cpp
+#include "epok.hpp"
+
+epok::UvPhase& object = /* obtain a valid instance */;
+
+auto result = object.shifted();
+```
+
+**Why choose it.** The method is `const`, so it does not mutate the object through this API surface. The boolean result makes success, availability or state explicit without exceptions.
+
+**Trade-offs and warnings.** Check the return value; `false` is part of normal control flow for many PSX resource operations.

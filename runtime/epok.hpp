@@ -75,6 +75,24 @@ struct AudioSource {
 struct MusicStats {uint32_t state=0,starts=0,ends=0,loops=0,errors=0;int clip=-1;uint32_t error_code=0;};
 extern MusicStats music_stats;
 struct Material { uint8_t color[3]; bool unlit; int texture=-1; BlendMode blend=BlendMode::Cutout; int16_t depth_bias=0;bool double_sided=false;int32_t uv_scroll[2]={}; };
+// Runtime texture placement owned by one mesh actor, never cooked. The texture
+// phase is `start` (uv_scroll_period units per cycle) at simulation tick
+// `anchor`, then advances at the drawn material's `uv_scroll` rate. All zero
+// keeps the original clock-locked scrolling.
+struct UvPhase {
+    int32_t start[2]={0,0};uint32_t anchor=0;
+    bool shifted() const {return start[0]||start[1];}
+    // Q12 texture offset, 0..4095.
+    int32_t offset(const Material& material,uint32_t ticks,int axis) const {return uv_scroll_offset(material.uv_scroll[axis],ticks,anchor,start[axis]);}
+    // Re-anchor at `ticks` without moving the texture, before a rate change.
+    // The phase keeps full precision, so re-anchoring every tick loses nothing.
+    void hold(const Material& material,uint32_t ticks) {
+        for(int axis=0;axis<2;++axis){const int64_t phase=(int64_t(material.uv_scroll[axis])*((ticks-anchor)%uv_scroll_period)+start[axis])%int64_t(uv_scroll_period);start[axis]=int32_t(phase<0?phase+uv_scroll_period:phase);}
+        anchor=ticks;
+    }
+    // Q12 texture cycles, wrapped to one texture.
+    void place(int32_t x,int32_t y,uint32_t ticks) {start[0]=(x&4095)*60;start[1]=(y&4095)*60;anchor=ticks;}
+};
 enum class LightType { Directional, Point };
 enum class LightMode { Baked, Realtime, Mixed };
 enum class ReceiveLighting { Baked, Realtime };
@@ -264,7 +282,10 @@ struct EPOK_VALUE(Id="82cfcc57-9cff-4e54-b6e7-c75c7f34f070") MaterialSnapshot {
     bool valid=false,unlit=false;
     uint32_t red=0,green=0,blue=0,texture=0,blend=0;
     int32_t depth_bias=0;
+    // Scroll rate in texture cycles per second.
     Fixed uv_x=0.0,uv_y=0.0;
+    // Current texture offset in cycles, 0 up to (not including) 1.
+    Fixed uv_offset_x=0.0,uv_offset_y=0.0;
 };
 struct EPOK_VALUE(Id="57fed44f-f01b-4b2d-a9ec-12ec21cfb96d") WorldAffineSample {
     bool success=false;
@@ -278,7 +299,7 @@ struct Animator {
 };
 class Actor;
 struct ActorData {
-    bool camera; bool mesh; bool tiled; int parent; Transform transform; Material material;
+    bool camera; bool mesh; bool tiled; int parent; Transform transform; Material material;UvPhase uv_phase;
     Canvas canvas;RectTransform rect;Image image;Text text;ProgressBar progress;LayoutElement layout_element;LayoutContainer layout_container;Focusable focusable;char name[129]={};
     const MeshGeometry* geometry=nullptr;
     Animator animator;

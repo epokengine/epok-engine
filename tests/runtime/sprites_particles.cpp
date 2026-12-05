@@ -63,4 +63,33 @@ static void wrapped_uv_and_fog(){
     }
     struct Color{uint8_t r,g,b;};fog_environment={true,2*4096,10*4096,{255,0,0}};auto color=fog_color(Color{0,100,200},6*4096);assert(color.r==128&&color.g==50&&color.b==100);fog_environment={};
 }
-int main(){animator_events();particle_limits_and_reuse();world_local_and_interpolation();translated_basis_preserves_q12_composition();manual_bursts_honor_seed();wrapped_uv_and_fog();std::puts("Runtime sprite events, particle pools, UV seams and fog tests passed.");}
+static void uv_offsets_and_rate_changes(){
+    // Default phase reproduces the original clock-locked offset exactly.
+    for(int32_t speed:{-16384,-4097,-1638,-7,0,5,491,1024,16384})for(uint32_t ticks:{0u,1u,59u,60u,61u,12345u,245759u,245760u,245761u,1000000u}){
+        int32_t expected=int32_t(int64_t(speed)*(ticks%245760)/60%4096);if(expected<0)expected+=4096;
+        assert(uv_scroll_offset(speed,ticks,0,0)==expected);
+        Material material{};material.uv_scroll[0]=speed;assert(UvPhase{}.offset(material,ticks,0)==expected);
+    }
+    // A rate change keeps the texture where it is (to the Q12 unit) and then
+    // advances at the new rate.
+    Material material{};material.uv_scroll[0]=1024;material.uv_scroll[1]=-1638;UvPhase phase;
+    const uint32_t change=12345;int32_t before[2];for(int axis=0;axis<2;++axis)before[axis]=phase.offset(material,change,axis);
+    phase.hold(material,change);material.uv_scroll[0]=300;material.uv_scroll[1]=-5;
+    for(int axis=0;axis<2;++axis){const int32_t delta=(phase.offset(material,change,axis)-before[axis]+4096)%4096;assert(delta==0||delta==4095);}
+    assert(phase.offset(material,change+60,0)==(phase.offset(material,change,0)+300)%4096);
+    // Holding every tick at a slow constant rate loses nothing.
+    Material slow{};slow.uv_scroll[0]=7;UvPhase held;
+    for(uint32_t tick=1;tick<=6000;++tick)held.hold(slow,tick);
+    assert(held.offset(slow,6000,0)==uv_scroll_offset(7,6000,0,0)&&held.offset(slow,6000,0)==700);
+    // A placed offset is exact, wraps, holds without scrolling and scrolls from there.
+    Material still{};UvPhase placed;placed.place(1024,-1024,500);
+    assert(placed.shifted()&&placed.offset(still,500,0)==1024&&placed.offset(still,500,1)==3072&&placed.offset(still,90000,0)==1024);
+    Material moving{};moving.uv_scroll[0]=2048;assert(placed.offset(moving,500,0)==1024&&placed.offset(moving,560,0)==3072&&placed.offset(moving,620,0)==1024);
+    placed.place(4096,0,700);assert(!placed.shifted()&&placed.offset(still,701,0)==0);
+    // A fixed offset with no scroll still splits at the wrap and covers the face once.
+    const UvVertex input[]={{{0,0,4096},{255,0,0},{0,0}},{{4096,0,4096},{0,255,0},{4096,0}},{{0,4096,4096},{0,0,255},{0,4096}}};
+    const int32_t offset[2]={2048,1024};int64_t area=0;int count=0;
+    wrap_uv_triangle(input,offset,[&](const UvVertex& a,const UvVertex& b,const UvVertex& c){for(const auto* p:{&a,&b,&c})for(int axis=0;axis<2;++axis)assert(p->uv[axis]>=0&&p->uv[axis]<=4096);int64_t triangle=int64_t(b.camera[0]-a.camera[0])*(c.camera[1]-a.camera[1])-int64_t(b.camera[1]-a.camera[1])*(c.camera[0]-a.camera[0]);area+=triangle<0?-triangle:triangle;++count;});
+    assert(area>4096ll*4096-16384&&area<4096ll*4096+16384);assert(count>1&&count<=10);
+}
+int main(){animator_events();particle_limits_and_reuse();world_local_and_interpolation();translated_basis_preserves_q12_composition();manual_bursts_honor_seed();wrapped_uv_and_fog();uv_offsets_and_rate_changes();std::puts("Runtime sprite events, particle pools, UV seams, UV offsets and fog tests passed.");}

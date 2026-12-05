@@ -267,8 +267,9 @@ emulator validation are pending on an SDK machine. See
   authorable from C++, Blueprint and Lua through the `Scene` group, which rejects
   an invalid distance range without mutating anything; the same group reads and
   writes the full-screen fade, clamped to 0–255 and shared with transitions.
-- **Animated surfaces.** Material UV scrolling supports water-like motion, and
-  palette animators cycle imported CLUT entries. See
+- **Animated surfaces.** Material UV scrolling supports water-like motion,
+  scripts can set a mesh's UV offset or change its scroll rate without the
+  texture jumping, and palette animators cycle imported CLUT entries. See
   [Environment effects](environment-effects.md) and
   [Palette animation](palette-animation.md).
 

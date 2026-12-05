@@ -54,11 +54,12 @@ struct RetainedKey {
     uint32_t generation=0,light_signature=0;int32_t basis[9]={};
     // All-zero defaults keep the pool in .bss; `valid` gates every comparison.
     uint8_t color[3]={};bool unlit=false;int texture=0;BlendMode blend=BlendMode(0);int16_t depth_bias=0;int32_t uv_scroll[2]={};
+    bool uv_shifted=false; // runtime UvPhase offset: its quads take the per-frame path
     bool lighting_enabled=false;ReceiveLighting receive=ReceiveLighting(0);bool valid=false;
     bool same_attributes(const RetainedKey& o) const {
         if(geometry!=o.geometry||bank!=o.bank||baked!=o.baked||baked_count!=o.baked_count||generation!=o.generation||light_signature!=o.light_signature)return false;
         for(int i=0;i<9;++i)if(basis[i]!=o.basis[i])return false;
-        return unlit==o.unlit&&texture==o.texture&&blend==o.blend&&depth_bias==o.depth_bias&&uv_scroll[0]==o.uv_scroll[0]&&uv_scroll[1]==o.uv_scroll[1]&&lighting_enabled==o.lighting_enabled&&receive==o.receive;
+        return unlit==o.unlit&&texture==o.texture&&blend==o.blend&&depth_bias==o.depth_bias&&uv_scroll[0]==o.uv_scroll[0]&&uv_scroll[1]==o.uv_scroll[1]&&uv_shifted==o.uv_shifted&&lighting_enabled==o.lighting_enabled&&receive==o.receive;
     }
     bool operator==(const RetainedKey& o) const {
         if(!valid||!o.valid||!same_attributes(o))return false;
@@ -71,7 +72,7 @@ struct RetainedQuad {
     uint32_t command=0;      // GPU command byte with the transparency bit
     int16_t depth_bias=0;
     uint8_t textured=0;
-    uint8_t dynamic=0;       // UV scrolling: the per-frame path draws it instead
+    uint8_t dynamic=0;       // UV scrolling or offset: the per-frame path draws it instead
     uint8_t fogged=0;        // per-parity bit: colour words currently hold fogged values
     // Only the first record of a chunk uses these two flags. They permit lazy
     // packet rebuilds without acquiring payloads for invisible streamed chunks.
